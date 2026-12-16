@@ -1,4 +1,4 @@
-#this belongs in apps/utils/depends/appsys_ui_func.py - Version: 14
+#this belongs in apps/utils/depends/appsys_ui_func.py - Version: 15
 # X-Seti - October 20 2026 - IMG Factory 1.6 - Settings Dialog UI
 
 """
@@ -709,7 +709,7 @@ class AppsysUIMixin: #vers 1
             # Normal colour editor row
             current_value = current_colors.get(color_key, "#ffffff")
             if color_key == "menu_bg" and color_key not in current_colors:
-                current_value = current_colors.get("bg_secondary", current_value)
+                current_value = current_colors.get("button_normal", current_value)
             if color_key == "ribbon_bg" and color_key not in current_colors:     # ribbons use toolbar colour
                 current_value = current_colors.get("toolbar_bg", current_value)
             cs = self.app_settings.current_settings

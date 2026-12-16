@@ -1,6 +1,9 @@
-#this belongs in root /ChangeLog.md - Version: 483
+#this belongs in root /ChangeLog.md - Version: 484
 
 
+- Dec 16 2026 - App Settings v109: theme palette restored when Plasma / Kvantum replaces it; sliders, spin buttons and tool buttons follow the theme.
+- Dec 16 2026 - App Settings v109: all buttons and menus use button_normal; splitters and dock dividers use splitter_color_background (handle_color overrode it).
+- Dec 16 2026 - App Settings v109: black buttons with button style plus transparency fixed (button_bg_css read rgba() as black). Yellow theme splitter colour fixed.
 - Nov 19 2026 - HDR loader: EXR/TIFF float import, tone mapping dialog, HDR mipmap export, tests (from nebi23 PR 3).
 - Nov 19 2026 - TXD shortcuts: Ctrl+O/S/I and Ctrl+Shift+S act on the active TXD tab; Ctrl+I imports multiple images (from nebi23 PR 3).
 - Nov 19 2026 - TXD alpha: warning samples whole image, skips binary masks; empty alpha name restores old name (from nebi23 PR 2).

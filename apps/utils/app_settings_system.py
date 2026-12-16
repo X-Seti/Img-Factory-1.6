@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-#this belongs in apps/utils/app_settings_system.py - Version: 107
+#this belongs in apps/utils/app_settings_system.py - Version: 109
 # $vers" X-Seti - June26, 2025 - App Factory - Package theme settings
 
 """
@@ -30,7 +30,8 @@ from PyQt6.QtWidgets import (
     QScrollArea, QFrame, QLineEdit, QListWidget
 )
 
-from PyQt6.QtCore import Qt, pyqtSignal, QTimer, QThread, pyqtSlot, QRect, QDateTime, QByteArray
+from PyQt6 import sip
+from PyQt6.QtCore import Qt, pyqtSignal, QEvent, QObject, QTimer, QThread, pyqtSlot, QRect, QDateTime, QByteArray
 from PyQt6.QtGui import QFont, QColor, QPixmap, QPainter, QCursor
 
 from apps.utils.depends.appsys_logic_func import AppsysLogicMixin
@@ -1840,16 +1841,17 @@ def parse_color(value): #vers 1
     return QColor(value)
 
 
-def combo_arrow_file(color: str) -> str: #vers 1
-    """SVG down arrow in color, cached; path for QComboBox::down-arrow."""
+def combo_arrow_file(color: str, up: bool = False) -> str: #vers 2
+    """SVG down (or up) arrow in color, cached; path for ::down-arrow / ::up-arrow."""
     c = QColor(color)
     hexc = c.name() if c.isValid() else '#888888'
     folder = Path.home() / '.cache' / 'imgfactory'
-    path = folder / f"combo_arrow_{hexc[1:]}.svg"
+    path = folder / f"combo_arrow_{'up_' if up else ''}{hexc[1:]}.svg"
+    shape = "M1 7 L5 3 L9 7" if up else "M1 3 L5 7 L9 3"
     if not path.exists():
         folder.mkdir(parents=True, exist_ok=True)
         path.write_text('<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 10 10">'
-                        f'<path d="M1 3 L5 7 L9 3" fill="none" stroke="{hexc}" stroke-width="1.6" '
+                        f'<path d="{shape}" fill="none" stroke="{hexc}" stroke-width="1.6" '
                         'stroke-linecap="round" stroke-linejoin="round"/></svg>')
     return path.as_posix()
 
@@ -1906,6 +1908,35 @@ def store_panel_image(path, folder): #vers 1
     if Path(src).resolve() != dst.resolve():
         shutil.copy2(src, dst)
     return f"images/{dst.name}"
+
+
+class PaletteKeeper(QObject): #vers 1
+    """Puts the theme palette back when the desktop (Plasma) replaces it."""
+    _one = None
+
+    def __init__(self, app): #vers 1
+        super().__init__(app)
+        self.palette = None
+        app.installEventFilter(self)
+
+    @classmethod
+    def keep(cls, app, palette): #vers 1
+        """Set palette now and after any outside change."""
+        if cls._one is None or sip.isdeleted(cls._one):
+            cls._one = cls(app)
+        cls._one.palette = palette
+        cls._one._restore()
+
+    def _restore(self): #vers 1
+        app = QApplication.instance()
+        if app is not None and app.palette() != self.palette:
+            app.setPalette(self.palette)
+
+    def eventFilter(self, obj, event): #vers 1
+        """Wait for the change to finish, then restore."""
+        if event.type() == QEvent.Type.ApplicationPaletteChange and obj is self.parent():
+            QTimer.singleShot(0, self._restore)
+        return False
 
 
 class AppSettings:
@@ -2072,7 +2103,7 @@ class AppSettings:
         self.weapons_folder = self.current_settings.get('weapons_folder', self.default_settings['weapons_folder'])
 
 
-    def _generate_stylesheet(self, colors): #vers 10
+    def _generate_stylesheet(self, colors): #vers 12
         """Generate stylesheet from colors dict - shared by both classes.
         Colour transparency (current_settings color_alpha) becomes rgba()."""
         if not colors:
@@ -2080,7 +2111,7 @@ class AppSettings:
         colors = dict(colors)
         # Fallback colours resolved first so their own transparency applies
         _bg2 = colors.get('bg_secondary', '#f5f5f5')
-        colors.setdefault('menu_bg', _bg2)
+        colors.setdefault('menu_bg', colors.get('button_normal', _bg2))   # menus match buttons
         colors['scrollbar_background'] = colors.get('scrollbar_background') or _bg2
         colors['dialog_bg'] = colors.get('dialog_bg') or colors.get('bg_primary', '#ffffff')
         colors['toolbar_bg'] = colors.get('toolbar_bg') or _bg2
@@ -2090,9 +2121,6 @@ class AppSettings:
         _off = set(getattr(self, 'current_settings', {}).get('color_alpha_off', []))
         if 'titlebar_bg' in _alpha:                       # title bar is drawn in gadgetbar_bg
             _alpha['gadgetbar_bg'] = _alpha['titlebar_bg']
-        if 'splitter_color_background' in _alpha and colors.get('handle_color'):
-            colors['splitter_color_background'] = colors['handle_color']
-            colors.pop('handle_color')
         colors = apply_color_alpha(colors, _alpha, _off)
         from apps.methods.app_fonts import font_css, global_fonts
         tab_font_css = font_css(global_fonts(getattr(self, 'current_settings', {}) or {})['tab'])   # App Settings > Fonts > Tab
@@ -2114,9 +2142,7 @@ class AppSettings:
         # Handle style — 4 types: line, gradient, dots, invisible
         cs = getattr(self, 'current_settings', {})
         _hstyle = colors.get('handle_style', cs.get('handle_style', 'line'))
-        _hcol   = colors.get('handle_color',
-                    colors.get('splitter_color_background',
-                        cs.get('handle_color', border)))
+        _hcol   = colors.get('splitter_color_background') or colors.get('handle_color') or border
         _hsize  = colors.get('handle_size',   cs.get('handle_size',   '4'))
         _hide_docked = cs.get('handle_hide_docked', False)
         if _hide_docked:
@@ -2382,6 +2408,100 @@ class AppSettings:
             padding: 4px;
             color: {text_primary};
         }}
+        QSpinBox::up-button, QDoubleSpinBox::up-button {{
+            subcontrol-origin: border;
+            subcontrol-position: top right;
+            width: 18px;
+            background-color: {button_normal};
+            border-left: 1px solid {border};
+            border-top-right-radius: 4px;
+        }}
+        QSpinBox::down-button, QDoubleSpinBox::down-button {{
+            subcontrol-origin: border;
+            subcontrol-position: bottom right;
+            width: 18px;
+            background-color: {button_normal};
+            border-left: 1px solid {border};
+            border-bottom-right-radius: 4px;
+        }}
+        QSpinBox::up-button:hover, QDoubleSpinBox::up-button:hover,
+        QSpinBox::down-button:hover, QDoubleSpinBox::down-button:hover {{
+            background-color: {button_hover};
+        }}
+        QSpinBox::up-arrow, QDoubleSpinBox::up-arrow {{
+            image: url("{combo_arrow_file(text_primary, up=True)}");
+            width: 8px;
+            height: 8px;
+        }}
+        QSpinBox::down-arrow, QDoubleSpinBox::down-arrow {{
+            image: url("{combo_arrow_file(text_primary)}");
+            width: 8px;
+            height: 8px;
+        }}
+
+        QToolButton {{
+            background-color: {button_normal};
+            color: {text_primary};
+            border: 1px solid {border};
+            border-radius: 4px;
+            padding: 1px;
+        }}
+        QToolBar QToolButton {{
+            padding: 0px;
+        }}
+        QToolButton#qt_toolbar_ext_button {{
+            background: transparent;
+            border: none;
+            padding: 0px;
+        }}
+        QToolButton:hover, QToolBar QToolButton:hover {{
+            background-color: {button_hover};
+        }}
+        QToolButton:pressed, QToolButton:checked,
+        QToolBar QToolButton:pressed, QToolBar QToolButton:checked {{
+            background-color: {button_pressed};
+            border-color: {accent_primary};
+        }}
+        QToolButton:disabled {{
+            color: {disabled_text};
+        }}
+
+        QSlider::groove:horizontal {{
+            height: 4px;
+            background-color: {border};
+            border-radius: 2px;
+        }}
+        QSlider::groove:vertical {{
+            width: 4px;
+            background-color: {border};
+            border-radius: 2px;
+        }}
+        QSlider::sub-page:horizontal, QSlider::add-page:vertical {{
+            background-color: {accent_primary};
+            border-radius: 2px;
+        }}
+        QSlider::handle {{
+            background-color: {button_normal};
+            border: 2px solid {text_primary};
+            border-radius: 7px;
+        }}
+        QSlider::handle:horizontal {{
+            width: 10px;
+            margin: -5px 0;
+        }}
+        QSlider::handle:vertical {{
+            height: 10px;
+            margin: 0 -5px;
+        }}
+        QSlider::handle:hover {{
+            background-color: {button_hover};
+        }}
+
+        QMainWindow::separator {{
+            background-color: {_hcol};
+            width: 5px;
+            height: 5px;
+        }}
 
         QLineEdit {{
             background-color: {bg_primary};
@@ -2589,7 +2709,7 @@ class AppSettings:
         from PyQt6.QtGui import QColor as _QC
         if btn_style not in ('flat', 'zen', 'indented', 'shadow_dark'):
             stylesheet += f"""
-        QPushButton:!flat {{
+        QPushButton:!flat, QToolButton, QComboBox {{
             {button_bg_css(btn_style, btn_normal)}
         }}
         """
@@ -3364,9 +3484,9 @@ class AppSettings:
         cur = getattr(self, 'current_settings', {})
         return self._generate_stylesheet(colors) + bevel_css(colors, cur) + amiga_gadget_css(colors, cur)
 
-    def _apply_app_palette(self, colors): #vers 2
+    def _apply_app_palette(self, colors): #vers 3
         """App QPalette from the theme, so palette(mid) / palette(base) ... in
-        widget stylesheets and painters match it. Only set when it changes."""
+        widget stylesheets and painters match it. Put back if the desktop replaces it."""
         from PyQt6.QtGui import QColor, QPalette
         from PyQt6.QtWidgets import QApplication
         app = QApplication.instance()
@@ -3395,11 +3515,7 @@ class AppSettings:
                  R.PlaceholderText: c('placeholder_text', 'text_secondary'),
                  R.ToolTipBase: c('tooltip_bg', 'bg_secondary'), R.ToolTipText: c('tooltip_text', 'text_primary'),
                  R.Link: c('accent_primary'), R.BrightText: c('text_accent', 'text_primary')}
-        key = tuple((r.value, q.name(QColor.NameFormat.HexArgb)) for r, q in roles.items() if q is not None)
-        if key == getattr(self, '_palette_key', None):
-            return
-        self._palette_key = key
-        pal = app.palette()
+        pal = QPalette(app.palette())
         for role, col in roles.items():
             if col is not None:
                 pal.setColor(role, col)
@@ -3407,7 +3523,7 @@ class AppSettings:
         if disabled is not None:
             for role in (R.WindowText, R.Text, R.ButtonText):
                 pal.setColor(QPalette.ColorGroup.Disabled, role, disabled)
-        app.setPalette(pal)
+        PaletteKeeper.keep(app, pal)
 
 
     def _darken_color(self, hex_color, factor=0.8): #keep
@@ -3798,7 +3914,18 @@ class AppPanelEffect: #vers 2
                 p.drawRect(r.left(), r.top()+row*scale, r.width(), scale)
 
 
-def apply_panel_effects(window, app_settings): #vers 9
+def _theme_dock_separators(window, app_settings): #vers 1
+    """Dock dividers in the theme's splitter colour (their own stylesheet beats the app's)."""
+    colors = app_settings.get_theme_colors()
+    bar = colors.get('splitter_color_background') or colors.get('handle_color') or colors.get('border', '#cccccc')
+    css = (f"QMainWindow::separator {{ background: {bar}; width: 8px; height: 8px; }} "
+           f"QMainWindow::separator:hover {{ background: {colors.get('accent_primary', bar)}; }}")
+    for mw in window.findChildren(QMainWindow):
+        if hasattr(mw, '_grip_docks') and mw.styleSheet() != css:
+            mw.setStyleSheet(css)
+
+
+def apply_panel_effects(window, app_settings): #vers 10
     """Walk a window's panels and apply the current panel effect to each.
     Also: translucent buttons and see-through windows. Skips the settings dialog.
     """
@@ -3810,6 +3937,7 @@ def apply_panel_effects(window, app_settings): #vers 9
         window._panel_fx_deferred = True
         QTimer.singleShot(0, lambda w=window: apply_panel_effects(w.window(), app_settings))
         return                                          # apply once it sits in the main window
+    _theme_dock_separators(window, app_settings)
     cs = app_settings.current_settings
     effect = cs.get('panel_effect_type', 'none')
     image_all = image_all_on(cs)
@@ -3973,10 +4101,11 @@ BUTTON_STYLES_CSS = ('gradient_h', 'gradient_v', 'gradient_45', 'banded', 'bump'
                      'glass', 'soft', 'raised', 'inset', 'outline', 'pill')
 
 
-def button_bg_css(style: str, normal: str, alpha: float = 1.0) -> str: #vers 1
-    """QPushButton background / border CSS for a button style; alpha for see-through windows."""
+def button_bg_css(style: str, normal: str, alpha: float = 1.0) -> str: #vers 2
+    """Button background / border CSS for a button style; alpha for see-through windows."""
     from PyQt6.QtGui import QColor
-    c = QColor(normal)
+    c = parse_color(normal)                         # may be rgba() from colour transparency
+    alpha *= c.alphaF()
     def r(q): #vers 1
         return f"rgba({q.red()},{q.green()},{q.blue()},{round(alpha * 255)})"
     lt, dk, w, k = r(c.lighter(140)), r(c.darker(130)), r(QColor('white')), r(QColor('black'))

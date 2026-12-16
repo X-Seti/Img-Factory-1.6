@@ -40,7 +40,7 @@
     "button_text_color": "#000000",
     "button_text_hover": "#000000",
     "button_text_pressed": "#000000",
-    "splitter_color_background": "e4e2d0",
+    "splitter_color_background": "#e4e2d0",
     "splitter_color_shine": "fefcea",
     "splitter_color_shadow": "cbc9b9",
     "scrollbar_background": "f2f1e4",
