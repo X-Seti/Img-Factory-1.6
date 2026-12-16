@@ -1,6 +1,8 @@
-#this belongs in root /ChangeLog.md - Version: 485
+#this belongs in root /ChangeLog.md - Version: 486
 
 
+- Dec 16 2026 - App Settings v111: Demo Window button - all controls, window parts and display options on one page, any theme or your unsaved changes, live. Use This passes the choice back.
+- Dec 16 2026 - App Settings v111: progress bars follow the theme (palette accent colour was never set); percentage centred with bevels on.
 - Dec 16 2026 - App Settings v110: picking a theme no longer writes white menus into it; colours a theme leaves out follow the theme (menu = button colour) and are not saved.
 - Dec 16 2026 - App Settings v109: theme palette restored when Plasma / Kvantum replaces it; sliders, spin buttons and tool buttons follow the theme.
 - Dec 16 2026 - App Settings v109: all buttons and menus use button_normal; splitters and dock dividers use splitter_color_background (handle_color overrode it).

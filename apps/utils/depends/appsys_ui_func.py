@@ -1,4 +1,4 @@
-#this belongs in apps/utils/depends/appsys_ui_func.py - Version: 16
+#this belongs in apps/utils/depends/appsys_ui_func.py - Version: 17
 # X-Seti - October 20 2026 - IMG Factory 1.6 - Settings Dialog UI
 
 """
@@ -149,6 +149,11 @@ class AppsysUIMixin: #vers 1
         reset_btn = QPushButton("Reset to Defaults")
         reset_btn.clicked.connect(self._reset_to_defaults)
         button_layout.addWidget(reset_btn)
+
+        demo_btn = QPushButton("Demo Window")
+        demo_btn.setToolTip("See a sample app in this theme, with your changes, before applying")
+        demo_btn.clicked.connect(lambda _c=False: self._show_demo_window())
+        button_layout.addWidget(demo_btn)
 
         button_layout.addStretch()
 

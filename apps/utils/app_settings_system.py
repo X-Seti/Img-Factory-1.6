@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-#this belongs in apps/utils/app_settings_system.py - Version: 110
+#this belongs in apps/utils/app_settings_system.py - Version: 111
 # $vers" X-Seti - June26, 2025 - App Factory - Package theme settings
 
 """
@@ -37,6 +37,7 @@ from PyQt6.QtGui import QFont, QColor, QPixmap, QPainter, QCursor
 from apps.utils.depends.appsys_logic_func import AppsysLogicMixin
 from apps.utils.depends.appsys_ui_func import AppsysUIMixin
 from apps.utils.depends.appsys_win_func import AppsysWinMixin
+from apps.utils.depends.appsys_demo_func import AppsysDemoMixin
 from apps.utils.depends.appsys_panel_test_func import AppsysPanelTestMixin
 from apps.utils.depends.App_System_Setting_Svg_icons import IconProvider
 from apps.methods.dock_panels import DockPanelsMixin
@@ -3512,22 +3513,29 @@ class AppSettings:
         return fallbacks.get(key, QColor(128, 128, 128))
 
 
-    def get_stylesheet(self): #vers 8
+    def get_stylesheet(self): #vers 9
         """Generate complete stylesheet for current theme; app palette follows it."""
         colors = self.get_theme_colors()
         self._apply_app_palette(colors)
+        return self.stylesheet_for(colors)
+
+    def stylesheet_for(self, colors): #vers 1
+        """Complete stylesheet for a set of colours; the app is not changed."""
         from apps.methods.ui_style import amiga_gadget_css, bevel_css
         cur = getattr(self, 'current_settings', {})
         return self._generate_stylesheet(colors) + bevel_css(colors, cur) + amiga_gadget_css(colors, cur)
 
-    def _apply_app_palette(self, colors): #vers 3
+    def _apply_app_palette(self, colors): #vers 4
         """App QPalette from the theme, so palette(mid) / palette(base) ... in
         widget stylesheets and painters match it. Put back if the desktop replaces it."""
-        from PyQt6.QtGui import QColor, QPalette
-        from PyQt6.QtWidgets import QApplication
         app = QApplication.instance()
-        if app is None or not colors:
-            return
+        if app is not None and colors:
+            PaletteKeeper.keep(app, self.palette_for(colors))
+
+    def palette_for(self, colors): #vers 1
+        """QPalette for a set of theme colours."""
+        from PyQt6.QtGui import QColor, QPalette
+        app = QApplication.instance()
         cs = getattr(self, 'current_settings', {})
         def c(*keys):
             for k in keys:
@@ -3551,6 +3559,8 @@ class AppSettings:
                  R.PlaceholderText: c('placeholder_text', 'text_secondary'),
                  R.ToolTipBase: c('tooltip_bg', 'bg_secondary'), R.ToolTipText: c('tooltip_text', 'text_primary'),
                  R.Link: c('accent_primary'), R.BrightText: c('text_accent', 'text_primary')}
+        if hasattr(R, 'Accent'):                        # Qt 6.6 on: progress bars
+            roles[R.Accent] = roles[R.Highlight]
         pal = QPalette(app.palette())
         for role, col in roles.items():
             if col is not None:
@@ -3559,7 +3569,7 @@ class AppSettings:
         if disabled is not None:
             for role in (R.WindowText, R.Text, R.ButtonText):
                 pal.setColor(QPalette.ColorGroup.Disabled, role, disabled)
-        PaletteKeeper.keep(app, pal)
+        return pal
 
 
     def _darken_color(self, hex_color, factor=0.8): #keep
@@ -3961,7 +3971,7 @@ def _theme_dock_separators(window, app_settings): #vers 1
             mw.setStyleSheet(css)
 
 
-def apply_panel_effects(window, app_settings): #vers 10
+def apply_panel_effects(window, app_settings): #vers 11
     """Walk a window's panels and apply the current panel effect to each.
     Also: translucent buttons and see-through windows. Skips the settings dialog.
     """
@@ -4017,7 +4027,7 @@ def apply_panel_effects(window, app_settings): #vers 10
     for widget in window.findChildren(QGroupBox):
         parent = widget.parent()
         skip = False
-        while parent:
+        while parent and parent is not window:            # the window itself was checked above
             if 'Settings' in type(parent).__name__ or 'Dialog' in type(parent).__name__:
                 skip = True
                 break
@@ -4561,7 +4571,7 @@ class PanelPreviewWidget(QWidget): #vers 1
         p.drawText(r.adjusted(4, 0, -4, -2), Qt.AlignmentFlag.AlignBottom, text)
 
 class SettingsDialog(AppsysWinMixin, AppsysUIMixin, AppsysLogicMixin, AppsysPanelTestMixin,
-                     DockPanelsMixin, QDialog): #vers 17
+                     AppsysDemoMixin, DockPanelsMixin, QDialog): #vers 18
     """Settings dialog for theme and preference management"""
 
     themeChanged = pyqtSignal(str)  # theme_name

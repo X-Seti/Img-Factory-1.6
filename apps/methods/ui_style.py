@@ -1,4 +1,4 @@
-#this belongs in apps/methods/ui_style.py - Version: 11
+#this belongs in apps/methods/ui_style.py - Version: 12
 # X-Seti - November 17 2026 - IMG Factory 1.6 - UI style presets (Amiga Workbench)
 
 """
@@ -38,7 +38,7 @@ def style_settings(settings) -> dict: #vers 1
     return {k: s.get(k, v) for k, v in DEFAULTS.items()}
 
 
-def bevel_css(colors: dict, settings) -> str: #vers 2
+def bevel_css(colors: dict, settings) -> str: #vers 3
     """Raised buttons, sunken fields, square corners, from the theme colours."""
     if not style_settings(settings)["ui_bevels"]:
         return ""
@@ -53,7 +53,7 @@ QLineEdit, QTextEdit, QPlainTextEdit, QSpinBox, QDoubleSpinBox, QTreeView, QTabl
 QGroupBox {{ border:2px solid; border-color:{dark} {lite} {lite} {dark}; border-radius:0; }}
 QTabBar::tab {{ border:2px solid; border-color:{lite} {dark} {dark} {lite}; border-radius:0; }}
 QHeaderView::section {{ color:{txt}; background:{base.name()}; border:2px solid; border-color:{lite} {dark} {dark} {lite}; padding:2px 4px; }}
-QProgressBar {{ border:2px solid; border-color:{dark} {lite} {lite} {dark}; border-radius:0; }}
+QProgressBar {{ border:2px solid; border-color:{dark} {lite} {lite} {dark}; border-radius:0; text-align:center; }}
 """
 
 
