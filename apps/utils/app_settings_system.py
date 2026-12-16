@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-#this belongs in apps/utils/app_settings_system.py - Version: 111
+#this belongs in apps/utils/app_settings_system.py - Version: 112
 # $vers" X-Seti - June26, 2025 - App Factory - Package theme settings
 
 """
@@ -92,26 +92,52 @@ App_auth = "X-Seti"
 
 
 
-def _readable_text(bg: str, fg: str) -> str: #vers 2
+def _luminance(c): #vers 1
+    """Relative luminance of '#rrggbb' or 'rgba(...)'; None if neither."""
+    import re
+    m = re.match(r'#?([0-9a-fA-F]{6})', c.strip())
+    if m:
+        ch = [int(m.group(1)[k:k + 2], 16) / 255 for k in (0, 2, 4)]
+    else:                                                # rgba(r, g, b, a) from colour transparency
+        nums = re.findall(r'[\d.]+', c)
+        if not c.strip().startswith('rgb') or len(nums) < 3:
+            return None
+        ch = [float(v) / 255 for v in nums[:3]]
+    ch = [v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4 for v in ch]
+    return 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2]
+
+
+def _contrast(a: str, b: str) -> float: #vers 1
+    """Contrast of two colours, 1 (same) to 21; 21 if either is unknown."""
+    la, lb = _luminance(a), _luminance(b)
+    if la is None or lb is None:
+        return 21.0
+    return (max(la, lb) + 0.05) / (min(la, lb) + 0.05)
+
+
+def _readable_text(bg: str, fg: str) -> str: #vers 3
     """fg if it reads on bg (contrast 3:1), else black or white."""
-    def lum(c):
-        import re
-        m = re.match(r'#?([0-9a-fA-F]{6})', c.strip())
-        if m:
-            ch = [int(m.group(1)[k:k + 2], 16) / 255 for k in (0, 2, 4)]
-        else:                                            # rgba(r, g, b, a) from colour transparency
-            nums = re.findall(r'[\d.]+', c)
-            if not c.strip().startswith('rgb') or len(nums) < 3:
-                return None
-            ch = [float(v) / 255 for v in nums[:3]]
-        ch = [v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4 for v in ch]
-        return 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2]
-    lb, lf = lum(bg), lum(fg)
-    if lb is None or lf is None:
+    if _contrast(bg, fg) >= 3:
         return fg
-    if (max(lb, lf) + 0.05) / (min(lb, lf) + 0.05) >= 3:
-        return fg
-    return '#000000' if lb > 0.4 else '#ffffff'
+    return '#000000' if _luminance(bg) > 0.4 else '#ffffff'
+
+
+def _progress_text(fill: str, empty: str, fg: str) -> str: #vers 1
+    """Percentage colour that reads on the filled and the empty part of a progress bar."""
+    def worst(c): #vers 1
+        return min(_contrast(c, fill), _contrast(c, empty))
+    return fg if worst(fg) >= 3 else max(('#000000', '#ffffff', fg), key=worst)
+
+
+def _disabled_color(colors) -> str: #vers 1
+    """Theme's disabled text; half-faded text where that looks like normal text or the background."""
+    bg, text = parse_color(colors.get('bg_primary', '#ffffff')), parse_color(colors.get('text_primary', '#000000'))
+    own = parse_color(colors.get('disabled_text') or ('#999999' if bg.lightness() > 128 else '#777777'))
+    def near(a, b): #vers 1
+        return abs(a.red() - b.red()) + abs(a.green() - b.green()) + abs(a.blue() - b.blue()) < 60
+    if not near(own, text) and not near(own, bg):
+        return own.name()
+    return f"#{(bg.red() + text.red()) // 2:02x}{(bg.green() + text.green()) // 2:02x}{(bg.blue() + text.blue()) // 2:02x}"
 
 class ThemeSaveDialog(QDialog):
     """Dialog for saving themes with complete metadata"""
@@ -1784,6 +1810,10 @@ THEME_EFFECT_KEYS = ("color_alpha", "color_alpha_off", "panel_fill_dir", "panel_
                      "button_opacity", "widget_opacity", "tabs_opacity", "splitter_opacity",
                      "see_through", "viewport_solid", "image_titlebar", "button_style", "progressbar_style", "progressbar_height")
 
+# Panel effect colours: the theme's own come before the ones in the settings
+PANEL_EFFECT_COLORS = ("panel_bg", "bg_primary", "bg_secondary", "panel_fill_a", "panel_fill_b", "panel_grad_stop1",
+                       "panel_grad_stop2", "panel_grad_stop3", "panel_pattern_light", "panel_pattern_dark")
+
 _IMAGE_DIRS = []      # folders searched for relative panel image paths
 
 # Background colours that take a transparency value (Colors tab, 0-100)
@@ -1844,6 +1874,15 @@ def see_through_on(cs) -> bool: #vers 1
 def image_all_on(cs) -> bool: #vers 1
     """Image behind lists, ribbons and tabs too (always for the blank tile)."""
     return bool(panel_image(cs) and (cs.get('panel_bg_image_all') or not cs.get('panel_bg_image')))
+
+
+def panel_effect_settings(cs, colors) -> dict: #vers 1
+    """Copy of the settings with the theme's panel effect colours; ones it leaves out follow its panel colour."""
+    panel = followed_color(colors, 'panel_bg')
+    out = dict(cs)
+    for key in PANEL_EFFECT_COLORS:
+        out[key] = colors.get(key) or (colors.get('border', panel) if key == 'panel_pattern_light' else panel)
+    return out
 
 
 def parse_color(value): #vers 1
@@ -2138,7 +2177,7 @@ class AppSettings:
         self.weapons_folder = self.current_settings.get('weapons_folder', self.default_settings['weapons_folder'])
 
 
-    def _generate_stylesheet(self, colors): #vers 12
+    def _generate_stylesheet(self, colors): #vers 13
         """Generate stylesheet from colors dict - shared by both classes.
         Colour transparency (current_settings color_alpha) becomes rgba()."""
         if not colors:
@@ -2230,7 +2269,7 @@ class AppSettings:
         tooltip_bg = colors.get('tooltip_bg') or bg_secondary
         tooltip_text = colors.get('tooltip_text') or text_primary
         placeholder_text = colors.get('placeholder_text', '#888888' if _is_light else '#aaaaaa')
-        disabled_text = colors.get('disabled_text', '#999999' if _is_light else '#777777')
+        disabled_text = _disabled_color(colors)
 
         # Additional colors
         success = colors.get('success', '#4caf50')
@@ -2751,7 +2790,13 @@ class AppSettings:
 
         #   Progress bar
         pb_style = cs.get('progressbar_style', 'system')
-        if pb_style != 'system':
+        if pb_style == 'system':
+            stylesheet += f"""
+        QProgressBar {{
+            color: {_progress_text(selection_bg, base, text_primary)};
+        }}
+        """
+        else:
             pb_fill  = cs.get('progressbar_fill',   '#4a7a9b')
             pb_bg    = cs.get('progressbar_bg',      bg_primary)
             pb_text  = cs.get('progressbar_text',    text_primary)
@@ -2779,6 +2824,18 @@ class AppSettings:
         QProgressBar::chunk {{
             {_pb_chunk}
             border-radius: 2px;
+        }}
+        """
+
+        #   Disabled controls, after every other colour
+        stylesheet += f"""
+        QPushButton:disabled, QToolButton:disabled, QComboBox:disabled, QSpinBox:disabled, QDoubleSpinBox:disabled,
+        QLineEdit:disabled, QTextEdit:disabled, QPlainTextEdit:disabled, QCheckBox:disabled, QRadioButton:disabled,
+        QLabel:disabled, QTabBar::tab:disabled, QMenu::item:disabled {{
+            color: {disabled_text};
+        }}
+        QMenu::item:disabled:selected {{
+            background-color: transparent;
         }}
         """
 
@@ -3565,7 +3622,7 @@ class AppSettings:
         for role, col in roles.items():
             if col is not None:
                 pal.setColor(role, col)
-        disabled = c('disabled_text')
+        disabled = QColor(_disabled_color(colors))
         if disabled is not None:
             for role in (R.WindowText, R.Text, R.ButtonText):
                 pal.setColor(QPalette.ColorGroup.Disabled, role, disabled)
@@ -3733,10 +3790,24 @@ class AppPanelEffect: #vers 2
             p.end()
 
     @staticmethod
-    def _draw_effect(widget, event): #vers 3
+    def _title_rect(widget): #vers 1
+        """Title area of a group box, else None."""
+        from PyQt6.QtWidgets import QGroupBox, QStyle, QStyleOptionGroupBox
+        if not isinstance(widget, QGroupBox) or not widget.title():
+            return None
+        opt = QStyleOptionGroupBox()
+        widget.initStyleOption(opt)
+        area = widget.style().subControlRect(QStyle.ComplexControl.CC_GroupBox, opt,
+                                             QStyle.SubControl.SC_GroupBoxLabel, widget)
+        if widget.isCheckable():
+            area = area.united(widget.style().subControlRect(QStyle.ComplexControl.CC_GroupBox, opt,
+                                                             QStyle.SubControl.SC_GroupBoxCheckBox, widget))
+        return area.adjusted(-3, 0, 3, 0)
+
+    @staticmethod
+    def _draw_effect(widget, event): #vers 4
         """Draw the panel effect on top of the widget background."""
-        from PyQt6.QtGui import QPainter, QColor, QLinearGradient, QPen
-        from PyQt6.QtCore import QPointF, Qt
+        from PyQt6.QtGui import QPainter, QRegion
 
         cs = getattr(widget, '_app_settings_ref', None)
         if not cs:
@@ -3765,6 +3836,9 @@ class AppPanelEffect: #vers 2
             return   # widget not paintable right now — skip silently
         p.setRenderHint(QPainter.RenderHint.Antialiasing, False)
         r = widget.rect()
+        title = AppPanelEffect._title_rect(widget)
+        if title is not None:                           # keep the group title readable
+            p.setClipRegion(QRegion(r).subtracted(QRegion(title)))
 
         try:
             if effect == 'fill':
@@ -3971,7 +4045,7 @@ def _theme_dock_separators(window, app_settings): #vers 1
             mw.setStyleSheet(css)
 
 
-def apply_panel_effects(window, app_settings): #vers 11
+def apply_panel_effects(window, app_settings): #vers 12
     """Walk a window's panels and apply the current panel effect to each.
     Also: translucent buttons and see-through windows. Skips the settings dialog.
     """
@@ -4003,6 +4077,7 @@ def apply_panel_effects(window, app_settings): #vers 11
         _apply_image_under(window, cs, False)
         for w in window.findChildren(QWidget):          # repaint panels that had an effect
             if getattr(w, '_panel_effect_installed', False):
+                w._panel_effect_installed = False
                 w.update()
         return
 
@@ -4011,18 +4086,7 @@ def apply_panel_effects(window, app_settings): #vers 11
     if 'Settings' in window_class or 'Dialog' in window_class:
         return
 
-    # Merge theme colors into cs so _paint_fill can read panel_bg/bg_primary
-    # (these live in the theme JSON, not in current_settings)
-    try:
-        theme_colors = app_settings.get_theme_colors()
-        if theme_colors:
-            # Only add keys not already in cs (cs values take priority)
-            for key in ('panel_bg', 'bg_primary', 'bg_secondary'):
-                if key not in cs and key in theme_colors:
-                    cs = dict(cs)  # shallow copy so we don't mutate saved settings
-                    cs[key] = theme_colors[key]
-    except Exception:
-        pass
+    cs = panel_effect_settings(cs, app_settings.get_theme_colors() or {})
 
     for widget in window.findChildren(QGroupBox):
         parent = widget.parent()

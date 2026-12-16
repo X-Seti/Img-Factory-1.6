@@ -1,4 +1,4 @@
-#this belongs in apps/utils/depends/appsys_demo_func.py - Version: 1
+#this belongs in apps/utils/depends/appsys_demo_func.py - Version: 2
 # X-Seti - December16 2026 - IMG Factory 1.6 - App Settings demo window
 
 """
@@ -471,7 +471,7 @@ class DemoWindow(QWidget): #vers 1
                     icon = QIcon()
             widget.setIcon(icon)
 
-    def refresh(self): #vers 1
+    def refresh(self): #vers 2
         """Restyle this window when the theme or a setting changed."""
         from apps.methods.app_fonts import font_qss, global_fonts
         from apps.methods.ui_style import apply_amiga_gadget_icons, apply_amiga_titlebar
@@ -488,7 +488,7 @@ class DemoWindow(QWidget): #vers 1
         palette = stand_in.palette_for(colors)
         self.setPalette(palette)
         self.setStyleSheet(stand_in.stylesheet_for(colors) + font_qss(global_fonts(stand_in.current_settings)))
-        self.progress.setPalette(palette)               # drawn by the app style, not the stylesheet
+        QTimer.singleShot(0, lambda: self.progress.setPalette(palette))   # after the stylesheet has settled
         apply_panel_effects(self, stand_in)
         self._show_button_mode(stand_in.current_settings.get("button_display_mode", "both"),
                                colors.get("text_primary"))
