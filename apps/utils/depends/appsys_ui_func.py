@@ -1,4 +1,4 @@
-#this belongs in apps/utils/depends/appsys_ui_func.py - Version: 17
+#this belongs in apps/utils/depends/appsys_ui_func.py - Version: 18
 # X-Seti - October 20 2026 - IMG Factory 1.6 - Settings Dialog UI
 
 """
@@ -858,8 +858,16 @@ class AppsysUIMixin: #vers 1
         # Use horizontal layout instead of vertical
         theme_actions_layout = QHBoxLayout(theme_actions_group)
 
+        for text, tip, slot in (("Gallery...", "Previews of all themes", self._show_theme_gallery),
+                                ("Import...", "Use a KDE, Kvantum, Qt, GTK, Oomox or window border theme", self._show_theme_import),
+                                ("Export...", "Make a desktop theme from the selected theme", self._export_theme)):
+            button = QPushButton(text)
+            button.setToolTip(tip)
+            button.clicked.connect(lambda _c=False, s=slot: s())
+            theme_actions_layout.addWidget(button)
+
         # Random Theme button
-        random_theme_btn = QPushButton("Random Theme")
+        random_theme_btn = QPushButton("Random")
         random_theme_btn.setToolTip("Apply a random theme from available themes")
         random_theme_btn.clicked.connect(self._random_theme_from_picker)
         theme_actions_layout.addWidget(random_theme_btn)

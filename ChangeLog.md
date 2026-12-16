@@ -1,10 +1,11 @@
-#this belongs in root /ChangeLog.md - Version: 488
+#this belongs in root /ChangeLog.md - Version: 489
 
 
-- TODO - App Settings: import / export themes, KDE / Plasma .colors first, then Kvantum, Qt (qt5ct / qt6ct), GTK 3 / 4 (GNOME, MATE, Xfce), Oomox / Themix.
-- TODO - App Settings: window border themes after that - Emerald, Metacity / Marco (GNOME, MATE), xfwm4 (Xfce). Colours first; images and SVG parts where a tool can use them.
-- TODO - App Settings: theme gallery with small previews, like KDE's Colours page.
 
+- TODO - App Settings: Kvantum and Emerald export (both need a set of drawn pictures, colours are not enough).
+- Dec 16 2026 - App Settings v114: Theme Gallery - previews of your themes and every desktop theme found on this computer, with search and light / dark filter.
+- Dec 16 2026 - App Settings v114: import themes from KDE / Plasma, Kvantum, qt5ct / qt6ct, GTK 2 / 3 / 4, Oomox, Metacity / Marco, xfwm4, Emerald.
+- Dec 16 2026 - App Settings v114: export themes to KDE, Plasma, qt5ct / qt6ct, GTK 3 / 4, Oomox, Metacity / Marco, xfwm4.
 - Dec 16 2026 - App Settings v113: finds its helper files in App-Settings-System when a workshop lacks them (ten standalone workshops had no theme). Disabled text readable on every theme.
 - Dec 16 2026 - App Settings v112: panel effects use the theme's own gradient / fill / pattern colours (settings defaults always won, so light themes got near-black panels and Colors tab edits did nothing).
 - Dec 16 2026 - App Settings v112: panel effects keep group titles visible and clear when set to None; disabled controls are greyed; progress percentage readable on every theme. Amiga Workbench pattern colours lightened.

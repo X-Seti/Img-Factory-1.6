@@ -1,5 +1,5 @@
 #!/bin/bash
-#this belongs in root /sync_app_settings.sh - Version: 3
+#this belongs in root /sync_app_settings.sh - Version: 4
 # X-Seti - December16 2026 - Copy App Settings from IMG Factory to App-Settings-System and the tools with their own copy
 #
 # Usage: ./sync_app_settings.sh [folder holding the repos]     (default: the folder IMG Factory is in)
@@ -12,7 +12,8 @@ REPOS="${1:-$(dirname "$(dirname "$SRC")")}"
 
 MAIN=(utils/app_settings_system.py
       utils/depends/{App_System_Setting_Svg_icons,appsys_demo_func,appsys_logic_func}.py
-      utils/depends/{appsys_panel_test_func,appsys_ui_func,appsys_win_func}.py)
+      utils/depends/{appsys_panel_test_func,appsys_ui_func,appsys_win_func}.py
+      utils/depends/{appsys_gallery_func,appsys_theme_read,appsys_theme_write}.py)
 HELPERS=(core/theme_utils.py
          methods/{app_fonts,corner_handles,dock_panels,edge_cursor,grip_splitter,img_factory_settings}.py
          methods/{imgfactory_svg_icons,input_bindings,input_bindings_dialog,ribbon_align,titlebar_func}.py
