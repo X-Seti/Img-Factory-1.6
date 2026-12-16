@@ -1,8 +1,8 @@
-#this belongs in root /ChangeLog.md - Version: 491
+#this belongs in root /ChangeLog.md - Version: 492
 
 
 
-- TODO - App Settings: green MATE theme from the old desktop - menu bars #577b54 to #164716, see-through grey windows #5f5f5f, buttons #686868, black glass title bars #13190f, terminal #020202. Use the original theme files if found; check the Xseti borders in ~/.emerald/themes.
+- TODO - App Settings: green MATE theme from the old desktop - menu bars #577b54 to #164716, see-through grey windows #5f5f5f, buttons #686868, black glass title bars #13190f, terminal #020202. Window border is Xseti.emerald (2015): title bar #0c0c0c at 32%, white text with black halo, corners rounded 20 top left and bottom right. GTK theme for the green and grey still to find.
 - TODO - App Settings: Emerald export (needs a set of drawn pictures).
 - Dec 16 2026 - App Settings v115: export to Kvantum - flat controls drawn in the theme's colours, checked in Kvantum itself.
 - Dec 16 2026 - App Settings v114: Theme Gallery - previews of your themes and every desktop theme found on this computer, with search and light / dark filter.
