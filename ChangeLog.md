@@ -1,8 +1,9 @@
-#this belongs in root /ChangeLog.md - Version: 489
+#this belongs in root /ChangeLog.md - Version: 490
 
 
 
-- TODO - App Settings: Kvantum and Emerald export (both need a set of drawn pictures, colours are not enough).
+- TODO - App Settings: Emerald export (needs a set of drawn pictures).
+- Dec 16 2026 - App Settings v115: export to Kvantum - flat controls drawn in the theme's colours, checked in Kvantum itself.
 - Dec 16 2026 - App Settings v114: Theme Gallery - previews of your themes and every desktop theme found on this computer, with search and light / dark filter.
 - Dec 16 2026 - App Settings v114: import themes from KDE / Plasma, Kvantum, qt5ct / qt6ct, GTK 2 / 3 / 4, Oomox, Metacity / Marco, xfwm4, Emerald.
 - Dec 16 2026 - App Settings v114: export themes to KDE, Plasma, qt5ct / qt6ct, GTK 3 / 4, Oomox, Metacity / Marco, xfwm4.

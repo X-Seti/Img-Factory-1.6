@@ -1,11 +1,11 @@
-#this belongs in apps/utils/depends/appsys_theme_write.py - Version: 1
+#this belongs in apps/utils/depends/appsys_theme_write.py - Version: 2
 # X-Seti - December16 2026 - IMG Factory 1.6 - App Settings write desktop themes
 
 """
 Write an App Settings theme as a desktop theme: KDE colour scheme, Plasma style, qt5ct / qt6ct, GTK 3 / 4,
-Oomox, Metacity / Marco and xfwm4.
+Oomox, Metacity / Marco and xfwm4. Kvantum is in appsys_kvantum_write.py.
 
-Kvantum and Emerald draw their controls from picture files, so a theme can't be made from colours alone.
+Emerald draws its borders from picture files, so a theme can't be made from colours alone.
 """
 
 ##Methods list -
@@ -28,12 +28,14 @@ from pathlib import Path
 
 from PyQt6.QtGui import QColor
 
+from apps.utils.depends.appsys_kvantum_write import write_kvantum
 from apps.utils.depends.appsys_theme_read import QT_ROLES, is_dark, mix, parts_from_theme
 
 # Format: (label, where it goes under the home folder, how to switch it on)
 TARGETS = {
     "kde": ("KDE colour scheme", ".local/share/color-schemes", "System Settings > Colours"),
     "plasma": ("Plasma style", ".local/share/plasma/desktoptheme", "System Settings > Plasma Style"),
+    "kvantum": ("Kvantum theme", ".config/Kvantum", "Kvantum Manager > Change/Delete Theme"),
     "qtct": ("Qt colour scheme (qt5ct / qt6ct)", ".config/qt6ct/colors", "qt6ct > Appearance > Colour scheme"),
     "gtk": ("GTK 3 / 4 theme (GNOME, MATE, Xfce)", ".themes", "the desktop's appearance settings"),
     "oomox": ("Oomox / Themix colours", ".config/oomox/colors", "Themix > User"),
@@ -302,15 +304,17 @@ def write_xfwm4(parts, folder) -> None: #vers 1
         "show_app_icon=false\n", encoding="utf-8")
 
 
-def write_theme(target, theme, folder) -> Path: #vers 1
+def write_theme(target, theme, folder) -> Path: #vers 2
     """Write theme as target into folder; FileExistsError when it is already there."""
     parts = parts_from_theme(theme)
     folder, name = Path(folder), safe_name(parts["name"])
     folder.mkdir(parents=True, exist_ok=True)
     path = folder / (name + {"kde": ".colors", "qtct": ".conf"}.get(target, ""))
+    if target == "kvantum" and name in ("Default", "Kvantum"):
+        path = folder / f"{name}-App"                    # names Kvantum keeps for itself
     inside = {"gtk": "gtk-3.0", "metacity": "metacity-1", "xfwm4": "xfwm4"}.get(target)   # these share one folder
     if (path / inside if inside else path).exists():
         raise FileExistsError(str(path))
-    {"kde": write_kde, "plasma": write_plasma, "qtct": write_qtct, "gtk": write_gtk, "oomox": write_oomox,
+    {"kde": write_kde, "plasma": write_plasma, "kvantum": write_kvantum, "qtct": write_qtct, "gtk": write_gtk, "oomox": write_oomox,
      "metacity": write_metacity, "xfwm4": write_xfwm4}[target](parts, path)
     return path

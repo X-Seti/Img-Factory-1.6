@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-#this belongs in apps/utils/app_settings_system.py - Version: 114
+#this belongs in apps/utils/app_settings_system.py - Version: 115
 # $vers" X-Seti - June26, 2025 - App Factory - Package theme settings
 
 """
