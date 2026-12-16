@@ -1,62 +1,42 @@
 #!/bin/bash
-# sync_app_settings.sh
-# Keeps apps/utils/app_settings_system.py and the standalone
-# App-Settings-System repo identical.
+#this belongs in root /sync_app_settings.sh - Version: 2
+# X-Seti - December16 2026 - Copy App Settings from IMG Factory to App-Settings-System and the tools with their own copy
 #
-IMGFACTORY_ROOT="$(cd "$(dirname "$0")" && pwd)"
-IMGF_FILE="$IMGFACTORY_ROOT/apps/utils/app_settings_system.py"
+# Usage: ./sync_app_settings.sh [folder holding the repos]     (default: the folder IMG Factory is in)
+# Other workshops link to App-Settings-System, so they need nothing here.
+# Existing themes are never replaced, only missing ones added. Nothing is committed: check, then push as usual.
 
-# Try common locations for the standalone repo
-for candidate in \
-    "$HOME/Documents/GitHub/App-Settings-System" \
-    "$HOME/G/App-Settings-System" \
-    "$HOME/App-Settings-System" \
-    "$(dirname "$IMGFACTORY_ROOT")/App-Settings-System"; do
-    if [ -d "$candidate/.git" ]; then
-        ASS_REPO="$candidate"
-        break
+SRC="$(cd "$(dirname "$0")" && pwd)/apps"
+REPOS="${1:-$(dirname "$(dirname "$SRC")")}"
+TARGETS=(App-Settings-System Media-Archival-Workshop Morosa-SubSystem TC-Workshop DP5-Workshop Hex-Workshop
+         RW_CoreFramework/gui "SOL codebase/RW_CoreFramework/gui")
+
+FILES=(core/theme_utils.py
+       methods/{app_fonts,corner_handles,dock_panels,edge_cursor,grip_splitter,img_factory_settings}.py
+       methods/{imgfactory_svg_icons,input_bindings,input_bindings_dialog,ribbon_align,titlebar_func}.py
+       methods/{ui_sizes,ui_style}.py
+       utils/app_settings_system.py
+       utils/depends/{App_System_Setting_Svg_icons,appsys_demo_func,appsys_logic_func}.py
+       utils/depends/{appsys_panel_test_func,appsys_ui_func,appsys_win_func}.py)
+
+for name in "${TARGETS[@]}"; do
+    to="$REPOS/$name/apps"
+    [ -d "$to" ] || continue
+    if [ -L "$to/utils" ]; then
+        echo "$name: linked, skipped"
+        continue
     fi
+    count=0
+    for f in "${FILES[@]}"; do
+        cmp -s "$SRC/$f" "$to/$f" && continue
+        mkdir -p "$(dirname "$to/$f")"
+        cp "$SRC/$f" "$to/$f" && count=$((count + 1))
+    done
+    for theme in "$SRC"/themes/*.json; do
+        base="$(basename "$theme")"
+        [[ "${base,,}" == test* || -e "$to/themes/$base" ]] && continue
+        mkdir -p "$to/themes"
+        cp "$theme" "$to/themes/$base" && count=$((count + 1))
+    done
+    echo "$name: $count file(s) updated"
 done
-
-if [ -z "$ASS_REPO" ]; then
-    echo "ERROR: Could not find App-Settings-System repo."
-    echo "Set ASS_REPO manually in this script."
-    exit 1
-fi
-
-ASS_FILE="$ASS_REPO/app_settings_system.py"
-MSG="${1:-Sync app_settings_system.py from IMG Factory $(date '+%Y-%m-%d')}"
-
-echo "IMG Factory : $IMGF_FILE"
-echo "Standalone  : $ASS_FILE"
-echo ""
-
-# Copy IMG Factory → standalone (IMG Factory is master)
-cp "$IMGF_FILE" "$ASS_FILE"
-
-# Sync themes both ways (IMG Factory themes are master)
-if [ -d "$IMGFACTORY_ROOT/apps/themes" ] && [ -d "$ASS_REPO/themes" ]; then
-    cp -r "$IMGFACTORY_ROOT/apps/themes/." "$ASS_REPO/themes/"
-    echo "Themes synced."
-fi
-
-# Commit standalone repo
-cd "$ASS_REPO"
-git add -A
-if git commit -m "$MSG"; then
-    git push && echo "App-Settings-System pushed."
-else
-    echo "App-Settings-System: nothing to commit."
-fi
-
-# Commit IMG Factory repo
-cd "$IMGFACTORY_ROOT"
-git add apps/utils/app_settings_system.py apps/themes/ 2>/dev/null || true
-if git commit -m "$MSG"; then
-    git push && echo "IMG Factory pushed."
-else
-    echo "IMG Factory: nothing to commit."
-fi
-
-echo ""
-echo "Both repos in sync."

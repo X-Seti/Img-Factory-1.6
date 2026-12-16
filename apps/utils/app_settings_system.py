@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-#this belongs in apps/utils/app_settings_system.py - Version: 112
+#this belongs in apps/utils/app_settings_system.py - Version: 113
 # $vers" X-Seti - June26, 2025 - App Factory - Package theme settings
 
 """
@@ -15,6 +15,9 @@ import sys
 _root = str(Path(__file__).resolve().parents[2])   # run as script: find apps/
 if _root not in sys.path:
     sys.path.insert(0, _root)
+import apps.methods
+if str(Path(_root, 'apps', 'methods')) not in apps.methods.__path__:   # shared by a tool: helpers it lacks
+    apps.methods.__path__.append(str(Path(_root, 'apps', 'methods')))
 from PyQt6.QtCore import Qt, pyqtSignal, QDateTime  # Fixed: Added QDateTime
 from PyQt6.QtGui import QFont
 
@@ -129,15 +132,22 @@ def _progress_text(fill: str, empty: str, fg: str) -> str: #vers 1
     return fg if worst(fg) >= 3 else max(('#000000', '#ffffff', fg), key=worst)
 
 
-def _disabled_color(colors) -> str: #vers 1
-    """Theme's disabled text; half-faded text where that looks like normal text or the background."""
+def _disabled_color(colors) -> str: #vers 2
+    """Theme's disabled text; faded normal text where that can't be read or looks like normal text."""
     bg, text = parse_color(colors.get('bg_primary', '#ffffff')), parse_color(colors.get('text_primary', '#000000'))
-    own = parse_color(colors.get('disabled_text') or ('#999999' if bg.lightness() > 128 else '#777777'))
-    def near(a, b): #vers 1
-        return abs(a.red() - b.red()) + abs(a.green() - b.green()) + abs(a.blue() - b.blue()) < 60
-    if not near(own, text) and not near(own, bg):
+    own = parse_color(colors.get('disabled_text') or '#888888')
+    behind = [parse_color(colors.get(k) or bg.name()).name() for k in ('bg_primary', 'panel_bg', 'button_normal')]
+    def reads(c): #vers 1
+        return min(_contrast(c.name(), b) for b in behind) >= 2
+    same = abs(own.red() - text.red()) + abs(own.green() - text.green()) + abs(own.blue() - text.blue()) < 60
+    if reads(own) and not same:
         return own.name()
-    return f"#{(bg.red() + text.red()) // 2:02x}{(bg.green() + text.green()) // 2:02x}{(bg.blue() + text.blue()) // 2:02x}"
+    for part in (50, 60, 70, 80):                        # percent of normal text over the background
+        mix = parse_color('#' + ''.join(f'{(t * part + b * (100 - part)) // 100:02x}' for t, b in zip(
+            (text.red(), text.green(), text.blue()), (bg.red(), bg.green(), bg.blue()))))
+        if reads(mix):
+            break
+    return mix.name()
 
 class ThemeSaveDialog(QDialog):
     """Dialog for saving themes with complete metadata"""

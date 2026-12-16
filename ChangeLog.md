@@ -1,10 +1,11 @@
-#this belongs in root /ChangeLog.md - Version: 487
+#this belongs in root /ChangeLog.md - Version: 488
 
 
 - TODO - App Settings: import / export themes, KDE / Plasma .colors first, then Kvantum, Qt (qt5ct / qt6ct), GTK 3 / 4 (GNOME, MATE, Xfce), Oomox / Themix.
 - TODO - App Settings: window border themes after that - Emerald, Metacity / Marco (GNOME, MATE), xfwm4 (Xfce). Colours first; images and SVG parts where a tool can use them.
 - TODO - App Settings: theme gallery with small previews, like KDE's Colours page.
 
+- Dec 16 2026 - App Settings v113: finds its helper files in App-Settings-System when a workshop lacks them (ten standalone workshops had no theme). Disabled text readable on every theme.
 - Dec 16 2026 - App Settings v112: panel effects use the theme's own gradient / fill / pattern colours (settings defaults always won, so light themes got near-black panels and Colors tab edits did nothing).
 - Dec 16 2026 - App Settings v112: panel effects keep group titles visible and clear when set to None; disabled controls are greyed; progress percentage readable on every theme. Amiga Workbench pattern colours lightened.
 - Dec 16 2026 - App Settings v111: Demo Window button - all controls, window parts and display options on one page, any theme or your unsaved changes, live. Use This passes the choice back.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-#this belongs in apps/methods/imgfactory_svg_icons.py - Version: 119
+#this belongs in apps/methods/imgfactory_svg_icons.py - Version: 120
 # X-Seti - December17 2025 - Img Factory - Standardized SVG Icons
 
 """
@@ -8636,3 +8636,49 @@ SVGIconFactory.get_occlusion_icon   = staticmethod(get_occlusion_icon)
 SVGIconFactory.get_paths_icon       = staticmethod(get_paths_icon)
 SVGIconFactory.get_tracks_icon      = staticmethod(get_tracks_icon)
 SVGIconFactory.get_tcyc_toggle_icon = staticmethod(get_tcyc_toggle_icon)
+
+def get_rw_configurator_icon(size: int = 24, color: str = None, bg_color: str = None) -> QIcon: #vers 1
+    """RW CoreFramework Configurator — circuit board with RW badge and patch wrench."""
+    svg = '''<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+        <!-- Dark background -->
+        <rect width="48" height="48" rx="8" fill="#0d1117"/>
+        <!-- Circuit board traces -->
+        <line x1="4"  y1="12" x2="18" y2="12" stroke="#1a4a7a" stroke-width="1.2" opacity="0.8"/>
+        <line x1="18" y1="12" x2="18" y2="20" stroke="#1a4a7a" stroke-width="1.2" opacity="0.8"/>
+        <line x1="30" y1="12" x2="44" y2="12" stroke="#1a4a7a" stroke-width="1.2" opacity="0.8"/>
+        <line x1="30" y1="12" x2="30" y2="20" stroke="#1a4a7a" stroke-width="1.2" opacity="0.8"/>
+        <line x1="4"  y1="36" x2="18" y2="36" stroke="#1a4a7a" stroke-width="1.2" opacity="0.8"/>
+        <line x1="18" y1="36" x2="18" y2="28" stroke="#1a4a7a" stroke-width="1.2" opacity="0.8"/>
+        <line x1="30" y1="36" x2="44" y2="36" stroke="#1a4a7a" stroke-width="1.2" opacity="0.8"/>
+        <line x1="30" y1="36" x2="30" y2="28" stroke="#1a4a7a" stroke-width="1.2" opacity="0.8"/>
+        <!-- Circuit nodes -->
+        <circle cx="4"  cy="12" r="1.8" fill="#2a6aaa" opacity="0.9"/>
+        <circle cx="44" cy="12" r="1.8" fill="#2a6aaa" opacity="0.9"/>
+        <circle cx="4"  cy="36" r="1.8" fill="#2a6aaa" opacity="0.9"/>
+        <circle cx="44" cy="36" r="1.8" fill="#2a6aaa" opacity="0.9"/>
+        <!-- Central chip/badge -->
+        <rect x="14" y="16" width="20" height="16" rx="3" fill="#1a2a4a" stroke="#3a6aaa" stroke-width="1.5"/>
+        <!-- RW text -->
+        <text x="24" y="27" font-family="monospace" font-size="9" font-weight="bold"
+              fill="#4a9aff" text-anchor="middle" letter-spacing="-0.5">RW</text>
+        <!-- Wrench overlay - patch indicator -->
+        <g transform="translate(32,30) rotate(-40)">
+            <rect x="-1.5" y="-6" width="3" height="10" rx="1" fill="#ff8c00" opacity="0.9"/>
+            <circle cx="0" cy="-6" r="3" fill="none" stroke="#ff8c00" stroke-width="1.5" opacity="0.9"/>
+        </g>
+        <!-- Accent dots top -->
+        <circle cx="18" cy="12" r="1.5" fill="#4a9aff" opacity="0.7"/>
+        <circle cx="30" cy="12" r="1.5" fill="#4a9aff" opacity="0.7"/>
+        <circle cx="18" cy="36" r="1.5" fill="#4a9aff" opacity="0.7"/>
+        <circle cx="30" cy="36" r="1.5" fill="#4a9aff" opacity="0.7"/>
+    </svg>'''
+    from PyQt6.QtGui import QPixmap, QPainter
+    from PyQt6.QtSvg import QSvgRenderer
+    from PyQt6.QtCore import Qt
+    px = QPixmap(size, size)
+    px.fill(Qt.GlobalColor.transparent)
+    renderer = QSvgRenderer(svg.encode())
+    p = QPainter(px)
+    renderer.render(p)
+    p.end()
+    return QIcon(px)
