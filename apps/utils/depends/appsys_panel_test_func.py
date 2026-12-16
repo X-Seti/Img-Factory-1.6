@@ -1,4 +1,4 @@
-#this belongs in apps/utils/depends/appsys_panel_test_func.py - Version: 1
+#this belongs in apps/utils/depends/appsys_panel_test_func.py - Version: 2
 # X-Seti - October 29 2026 - App Settings System - Panel test tab
 
 """
@@ -191,7 +191,7 @@ class AppsysPanelTestMixin: #vers 1
         """Edited colour of key (fallbacks as the stylesheet) with transparency."""
         from apps.utils.app_settings_system import color_alpha
         cs = self._panel_test_settings()
-        fall = {'ribbon_bg': 'toolbar_bg', 'toolbar_bg': 'bg_secondary', 'menu_bg': 'bg_secondary',
+        fall = {'ribbon_bg': 'toolbar_bg', 'toolbar_bg': 'bg_secondary', 'menu_bg': 'button_normal',
                 'dialog_bg': 'bg_primary', 'scrollbar_background': 'bg_secondary',
                 'hero_bg': 'accent_primary', 'panel_entries': 'panel_bg', 'panel_bg': 'bg_secondary',
                 'button_text_color': 'text_primary', 'viewport_bg': 'bg_primary'}

@@ -1,4 +1,4 @@
-#this belongs in apps/utils/depends/appsys_ui_func.py - Version: 15
+#this belongs in apps/utils/depends/appsys_ui_func.py - Version: 16
 # X-Seti - October 20 2026 - IMG Factory 1.6 - Settings Dialog UI
 
 """
@@ -169,9 +169,9 @@ class AppsysUIMixin: #vers 1
         layout.addWidget(content_widget)
 
 
-    def _create_color_picker_tab(self): #vers 11
+    def _create_color_picker_tab(self): #vers 12
         """Create color picker and theme editor tab - Final layout with logical flow"""
-        from apps.utils.app_settings_system import ALPHA_COLOR_KEYS, ColorPickerWidget, PanelControlRow, PanelSectionHeader, ThemeColorEditor
+        from apps.utils.app_settings_system import ALPHA_COLOR_KEYS, ColorPickerWidget, PanelControlRow, PanelSectionHeader, ThemeColorEditor, followed_color
         tab = QWidget()
         _outer = QVBoxLayout(tab)          # VBox so tab fills its container
         _outer.setContentsMargins(0, 0, 0, 0)
@@ -707,16 +707,13 @@ class AppsysUIMixin: #vers 1
                 scroll_layout.addWidget(PanelSectionHeader(sec[1]))
 
             # Normal colour editor row
-            current_value = current_colors.get(color_key, "#ffffff")
-            if color_key == "menu_bg" and color_key not in current_colors:
-                current_value = current_colors.get("button_normal", current_value)
-            if color_key == "ribbon_bg" and color_key not in current_colors:     # ribbons use toolbar colour
-                current_value = current_colors.get("toolbar_bg", current_value)
+            current_value = current_colors.get(color_key) or followed_color(current_colors, color_key)
             cs = self.app_settings.current_settings
             alpha = (cs.get("color_alpha", {}).get(color_key, 100)
                      if color_key in ALPHA_COLOR_KEYS else None)
             editor = ThemeColorEditor(color_key, color_name, current_value, self, alpha,
                                       color_key not in cs.get("color_alpha_off", []))
+            editor.show_theme_color(current_colors)
             editor.colorChanged.connect(self._on_theme_color_changed)
             editor.alphaChanged.connect(self._on_color_alpha_changed)
             editor.alphaToggled.connect(self._on_color_alpha_toggled)

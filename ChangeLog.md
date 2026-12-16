@@ -1,6 +1,7 @@
-#this belongs in root /ChangeLog.md - Version: 484
+#this belongs in root /ChangeLog.md - Version: 485
 
 
+- Dec 16 2026 - App Settings v110: picking a theme no longer writes white menus into it; colours a theme leaves out follow the theme (menu = button colour) and are not saved.
 - Dec 16 2026 - App Settings v109: theme palette restored when Plasma / Kvantum replaces it; sliders, spin buttons and tool buttons follow the theme.
 - Dec 16 2026 - App Settings v109: all buttons and menus use button_normal; splitters and dock dividers use splitter_color_background (handle_color overrode it).
 - Dec 16 2026 - App Settings v109: black buttons with button style plus transparency fixed (button_bg_css read rgba() as black). Yellow theme splitter colour fixed.

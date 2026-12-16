@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-#this belongs in apps/utils/app_settings_system.py - Version: 109
+#this belongs in apps/utils/app_settings_system.py - Version: 110
 # $vers" X-Seti - June26, 2025 - App Factory - Package theme settings
 
 """
@@ -1565,6 +1565,19 @@ class ThemeColorEditor(QWidget): #vers 7
         self.update_preview(hex_color)
         self.colorChanged.emit(self.color_key, hex_color)
 
+    def show_theme_color(self, colors): #vers 1
+        """Show the theme's colour, or the one it follows. Not an edit: nothing is emitted."""
+        value = colors.get(self.color_key)
+        self.followed = None if value else followed_color(colors, self.color_key)
+        self.blockSignals(True)
+        self.set_color(value or self.followed)
+        self.blockSignals(False)
+
+    def edited_value(self): #vers 1
+        """Colour to save, or None while it still follows another colour."""
+        text = self.color_input.text()
+        return None if text == getattr(self, 'followed', None) else text
+
 
 class DebugActionsHelper: #vers 1
     """Helper class for debug tab actions in SettingsDialog"""
@@ -1839,6 +1852,27 @@ def parse_color(value): #vers 1
         r, g, b, a = (int(float(v)) for v in value[5:-1].split(','))
         return QColor(r, g, b, a)
     return QColor(value)
+
+
+# Colours a theme may leave out, and the colour each one follows
+FOLLOW_COLORS = {
+    'menu_bg': 'button_normal', 'ribbon_bg': 'toolbar_bg', 'toolbar_bg': 'bg_secondary',
+    'gadgetbar_bg': 'toolbar_bg', 'gadgetbar_text': 'text_primary', 'scrollbar_background': 'bg_secondary',
+    'dialog_bg': 'bg_primary', 'dialog_text': 'text_primary', 'panel_bg': 'bg_secondary',
+    'window_bg': 'bg_primary', 'window_text': 'text_primary', 'base': 'bg_primary',
+    'alternate_base': 'bg_secondary', 'tooltip_bg': 'bg_secondary', 'tooltip_text': 'text_primary',
+    'button_text_color': 'text_primary', 'button_text_hover': 'button_text_color',
+    'button_text_pressed': 'button_text_color', 'splitter_color_background': 'border',
+}
+
+
+def followed_color(colors, key) -> str: #vers 1
+    """Colour shown for a key the theme leaves out."""
+    while not colors.get(key):
+        if key not in FOLLOW_COLORS:
+            return '#ffffff'
+        key = FOLLOW_COLORS[key]
+    return colors[key]
 
 
 def combo_arrow_file(color: str, up: bool = False) -> str: #vers 2
@@ -3297,7 +3331,7 @@ class AppSettings:
         return {}
 
 
-    def get_theme_colors(self, theme_name=None): #vers 5
+    def get_theme_colors(self, theme_name=None): #vers 6
         """Get colors for specified theme with complete fallback support"""
         if theme_name is None:
             theme_name = self.current_settings.get("theme", "IMG_Factory")
@@ -3370,6 +3404,8 @@ class AppSettings:
                 for bar in ('toolbar_bg', 'ribbon_bg', 'gadgetbar_bg'):
                     if colors.get(bar) and _QC(colors[bar]).lightness() > 215:
                         colors[bar] = colors.get('bg_secondary') or colors['bg_primary']
+                if colors.get('menu_bg') and _QC(colors['menu_bg']).lightness() > 215:
+                    del colors['menu_bg']                    # same leftover: follow the buttons again
 
             # Merge defaults with theme colors (theme colors take priority)
             for key, value in defaults.items():
