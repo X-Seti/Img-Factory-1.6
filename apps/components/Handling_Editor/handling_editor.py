@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-#this belongs in apps/components/Handling_Editor/handling_editor.py - Version: 11
+#this belongs in apps/components/Handling_Editor/handling_editor.py - Version: 12
 # X-Seti - May08 2026 - Img Factory 1.6 - Vehicle Handling Editor
 
 """
@@ -152,10 +152,16 @@ from apps.methods.ribbon_dialog import RibbonIconsMixin
 # Editor widget
 #                                                                              
 
-class HandlingEditor(RibbonIconsMixin, RibbonMixin, GUIWorkshop): #vers 3
+App_release      = 1                              # raise by hand for each release
+App_file_version = 12                             # must match Version: N at the top (tests/test_app_build.py)
+App_build        = f"{App_release}.{App_file_version}"   # e.g. 1.N
+Build            = f"Build {App_build}"
+
+
+class HandlingEditor(RibbonIconsMixin, RibbonMixin, GUIWorkshop): #vers 4
     App_name   = "Handling Editor"
     App_icon   = "handling_app_icon"
-    App_build  = "Build 1"
+    App_build  = Build
     App_auth   = "X-Seti"
     config_key = "handling_editor"
     _ribbon_name = "handling_editor"

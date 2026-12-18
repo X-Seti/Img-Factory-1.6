@@ -1,4 +1,4 @@
-#this belongs in apps/components/Map_Editor/depends/map_widgets_func.py - Version: 12
+#this belongs in apps/components/Map_Editor/depends/map_widgets_func.py - Version: 13
 # X-Seti - October 14 2026 - IMG Factory 1.6 - Map Workshop widgets
 
 """
@@ -214,7 +214,11 @@ except ImportError:
 
 
 App_name = "Map Workshop"
-App_build = "193"
+App_release      = 193                              # raise by hand for each release
+App_version_file = "components/Map_Editor/map_workshop.py"   # App_file_version follows this file
+App_file_version = 263                             # must match its Version: N (tests/test_app_build.py)
+App_build        = f"{App_release}.{App_file_version}"   # e.g. 193.N
+Build            = f"Build {App_build}"
 
 
 # Model Workshop icon available: SVGIconFactory.model_workshop_icon()

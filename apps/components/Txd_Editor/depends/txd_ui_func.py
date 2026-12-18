@@ -1,4 +1,4 @@
-#this belongs in apps/components/Txd_Editor/depends/txd_ui_func.py - Version: 23
+#this belongs in apps/components/Txd_Editor/depends/txd_ui_func.py - Version: 24
 # X-Seti - September30 2026 - IMG Factory 1.6 - TXD Workshop UI
 
 """
@@ -72,7 +72,11 @@ from apps.methods.txd_dialogs import ZoomablePreview
 from apps.methods.dock_panels import add_outer_dock, add_title_widget, make_outer_mw
 
 App_name = "Txd Workshop"
-App_build = "39"
+App_release      = 39                              # raise by hand for each release
+App_version_file = "components/Txd_Editor/txd_workshop.py"   # App_file_version follows this file
+App_file_version = 52                             # must match its Version: N (tests/test_app_build.py)
+App_build        = f"{App_release}.{App_file_version}"   # e.g. 39.N
+Build            = f"Build {App_build}"
 DEBUG_STANDALONE = False
 
 

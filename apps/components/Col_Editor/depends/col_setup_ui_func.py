@@ -1,4 +1,4 @@
-#this belongs in apps/components/Col_Editor/depends/col_setup_ui_func.py - Version: 26
+#this belongs in apps/components/Col_Editor/depends/col_setup_ui_func.py - Version: 27
 # X-Seti - Sept 29 2026 - IMG Factory 1.6 - COL Workshop UI setup
 
 """
@@ -74,7 +74,12 @@ from apps.methods.titlebar_func import TitlebarMixin
 from apps.methods.img_factory_settings import get_user_config_dir
 
 App_name = "Col Workshop"
-App_build = "106"
+App_release      = 106                              # raise by hand for each release
+App_version_file = "components/Col_Editor/col_workshop.py"   # App_file_version follows this file
+App_file_version = 136                             # must match its Version: N (tests/test_app_build.py)
+App_build        = f"{App_release}.{App_file_version}"   # e.g. 106.N
+App_date         = "September 2026"
+Build            = f"Build {App_build}"
 
 
 class _ColListDelegate(QStyledItemDelegate): #vers 1

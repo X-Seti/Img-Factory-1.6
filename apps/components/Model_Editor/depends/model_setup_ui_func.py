@@ -1,4 +1,4 @@
-#this belongs in apps/components/Model_Editor/depends/model_setup_ui_func.py - Version: 24
+#this belongs in apps/components/Model_Editor/depends/model_setup_ui_func.py - Version: 25
 # X-Seti - October 12 2026 - IMG Factory 1.6 - Model Workshop UI setup
 
 """
@@ -51,7 +51,11 @@ from apps.components.Model_Editor.depends.model_list_func import _ModelListDeleg
 
 # Build information
 App_name = "Model Workshop"
-App_build = "193"
+App_release      = 193                              # raise by hand for each release
+App_version_file = "components/Model_Editor/model_workshop.py"   # App_file_version follows this file
+App_file_version = 229                             # must match its Version: N (tests/test_app_build.py)
+App_build        = f"{App_release}.{App_file_version}"   # e.g. 193.N
+Build            = f"Build {App_build}"
 
 VIEWPORT_AVAILABLE = True
 DEBUG_STANDALONE = False

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-#this belongs in apps/components/Hex_Editor/hex_workshop.py - Version: 16
+#this belongs in apps/components/Hex_Editor/hex_workshop.py - Version: 17
 # X-Seti - September 2026 - IMG Factory 1.6 - Hex Workshop
 """
 Hex Workshop - a working hex editor for any file, with the section-tree tools of Steve-M's
@@ -53,15 +53,18 @@ from apps.components.Hex_Editor.hex_panels import (
 from apps.methods.img_factory_settings import get_user_config_dir
 
 App_name   = "Hex Workshop"
-App_build  = "Build 2"
+App_release      = 2                              # raise by hand for each release
+App_file_version = 17                             # must match Version: N at the top (tests/test_app_build.py)
+App_build        = f"{App_release}.{App_file_version}"   # e.g. 2.N
+Build            = f"Build {App_build}"
 config_key = "hex_workshop"
 
 _BIG = 48 * 1024 * 1024            # above this the structure tree is not rebuilt on every edit
 
 
-class HexWorkshop(RibbonIconsMixin, RibbonMixin, GUIWorkshop):  #vers 5
+class HexWorkshop(RibbonIconsMixin, RibbonMixin, GUIWorkshop):  #vers 6
     App_name   = App_name
-    App_build  = App_build
+    App_build  = Build
     App_auth   = "X-Seti"
     config_key = config_key
     _ribbon_name = "hex_workshop"

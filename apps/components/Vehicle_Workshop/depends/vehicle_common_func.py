@@ -1,4 +1,4 @@
-#this belongs in apps/components/Vehicle_Workshop/depends/vehicle_common_func.py - Version: 1
+#this belongs in apps/components/Vehicle_Workshop/depends/vehicle_common_func.py - Version: 2
 # X-Seti - October 14 2026 - IMG Factory 1.6 - Vehicle Workshop shared imports
 
 """
@@ -72,9 +72,7 @@ except Exception:
     VC_FIELDS, HANDLING_FLAGS = [("HandlingName", "str", "", "", "Handling name")], {}
 _HANDLING_AVAILABLE = True
 
-# Build information (decorative module-level copy; self.App_name/App_build
-# used at runtime come from the GUIWorkshop class attributes instead)
+# Name (decorative module-level copy; the build number is in vehicle_win_func.py)
 App_name   = "Vehicle Workshop"
-App_build  = "Build 2"
 App_auth   = "X-Seti"
 config_key = "vehicle_workshop"

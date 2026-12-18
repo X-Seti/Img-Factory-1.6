@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-#this belongs in apps/components/Capture_Workshop/capture_workshop.py - Version: 13
+#this belongs in apps/components/Capture_Workshop/capture_workshop.py - Version: 14
 # X-Seti - October 14 2026 - IMG Factory 1.6 - Capture Workshop
 # Built on GUIWorkshop base (same as Water Workshop)
 
@@ -97,7 +97,10 @@ from apps.components.Capture_Workshop.depends.capture_stream_func import (
     StreamDialog, StreamRecorder, StreamSource, mask_url, parse_m3u, stream_url)
 
 App_name  = "Capture Workshop"
-Build     = "Build 8"
+App_release      = 8                              # raise by hand for each release
+App_file_version = 14                             # must match Version: N at the top (tests/test_app_build.py)
+App_build        = f"{App_release}.{App_file_version}"   # e.g. 8.N
+Build            = f"Build {App_build}"
 IMAGE_EXT = ('.png', '.jpg', '.jpeg')
 VIDEO_EXT = ('.mp4', '.webm')
 

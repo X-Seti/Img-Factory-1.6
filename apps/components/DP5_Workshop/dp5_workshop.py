@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-#this belongs in apps/components/DP5_Workshop/dp5_workshop.py - Version: 127
+#this belongs in apps/components/DP5_Workshop/dp5_workshop.py - Version: 128
 # X-Seti - July 07 2026 - Deluxe Paint 5 Clone - Img Factory 1.6 bitmap editor.
 #
 # Merged from:
@@ -690,7 +690,11 @@ from apps.components.DP5_Workshop.depends import dp5_brush_bar as bbar
 # _TextToolCornerPanel.current_effect
 # _TextToolCornerPanel.current_font
 App_name = "DP5 Workshop"
-App_build = "July 16 26 50 (Build 377) Vers 59"
+App_release      = 377                              # raise by hand for each release
+App_file_version = 128                             # must match Version: N at the top (tests/test_app_build.py)
+App_build        = f"{App_release}.{App_file_version}"   # e.g. 377.N
+App_date         = "July 16 2026"
+Build            = f"Build {App_build}"
 DEBUG_STANDALONE = False
 
 # - Tool IDs

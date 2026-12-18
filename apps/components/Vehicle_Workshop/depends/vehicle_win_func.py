@@ -1,4 +1,4 @@
-#this belongs in apps/components/Vehicle_Workshop/depends/vehicle_win_func.py - Version: 9
+#this belongs in apps/components/Vehicle_Workshop/depends/vehicle_win_func.py - Version: 10
 # X-Seti - October 28 2026 - IMG Factory 1.6 - Vehicle Workshop window
 
 """
@@ -20,10 +20,18 @@ import os
 from PyQt6.QtWidgets import QCheckBox, QGroupBox, QHBoxLayout, QLineEdit, QPushButton, QVBoxLayout, QWidget
 
 
-class VehicleWinMixin: #vers 1
+App_release      = 2                              # raise by hand for each release
+App_version_file = "components/Vehicle_Workshop/vehicle_workshop.py"   # App_file_version follows this file
+App_file_version = 27                             # must match its Version: N (tests/test_app_build.py)
+App_build        = f"{App_release}.{App_file_version}"   # e.g. 2.N
+Build            = f"Build {App_build}"
+
+
+class VehicleWinMixin: #vers 2
     """Vehicle Workshop identity and window overrides (chrome from GUIWorkshop)."""
 
     App_name        = "Vehicle Workshop"
+    App_build       = Build
     App_icon        = "vehicle_app_icon"
     WS_DEFAULTS     = {"game_root": "", "viewport_grid": True, "viewport_cull": True, "grid": {}}
     tabmerginsa = tabmerginsb = tabmerginsc = tabmerginsd = 2   # status bar inner margins

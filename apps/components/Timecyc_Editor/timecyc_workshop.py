@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-#this belongs in apps/components/Timecyc_Editor/timecyc_workshop.py - Version: 11
+#this belongs in apps/components/Timecyc_Editor/timecyc_workshop.py - Version: 12
 # X-Seti - May08 2026 - Img Factory 1.6 - Time Cycle Editor
 
 """
@@ -272,10 +272,16 @@ class _RotatedHeaderView(QHeaderView): #vers 1
         painter.restore()
 
 
-class TimecycWorkshop(RibbonIconsMixin, RibbonMixin, GUIWorkshop): #vers 3
+App_release      = 2                              # raise by hand for each release
+App_file_version = 12                             # must match Version: N at the top (tests/test_app_build.py)
+App_build        = f"{App_release}.{App_file_version}"   # e.g. 2.N
+Build            = f"Build {App_build}"
+
+
+class TimecycWorkshop(RibbonIconsMixin, RibbonMixin, GUIWorkshop): #vers 4
     App_name   = "Time Cycle Workshop"
     App_icon   = "timecyc_app_icon"
-    App_build  = "Build 2"
+    App_build  = Build
     App_auth   = "X-Seti"
     config_key = "timecyc_editor"
     _ribbon_name = "timecyc_editor"

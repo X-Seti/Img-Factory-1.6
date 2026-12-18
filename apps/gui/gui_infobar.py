@@ -1,4 +1,4 @@
-#this belongs in apps/gui/gui_infobar.py - Version: 5
+#this belongs in apps/gui/gui_infobar.py - Version: 6
 # X-Seti - July17 2025 - IMG Factory 1.5 - Info Bar Functions
 # Enhanced with all COL info bar functions using IMG debug system
 
@@ -194,7 +194,7 @@ def old_update_col_info_bar_enhanced(main_window, col_file, file_path: str) -> b
         return update_col_info_bar(main_window, col_file, file_path)
 """
 
-def update_img_info_bar(main_window, img_file, file_path: str) -> bool: #vers 1
+def update_img_info_bar(main_window, img_file, file_path: str) -> bool: #vers 2
     """Update info bar for IMG files with IMG debug integration"""
     try:
         img_debugger.debug("Updating IMG info bar")
@@ -217,9 +217,9 @@ def update_img_info_bar(main_window, img_file, file_path: str) -> bool: #vers 1
         file_name = os.path.basename(file_path)
         try:
             from apps.app_info import App_name, App_build
-            main_window.setWindowTitle(f"{App_name} - {App_build}{file_name}")
+            main_window.setWindowTitle(f"{App_name} - Build {App_build} - {file_name}")
         except ImportError:
-            main_window.setWindowTitle(f"{App_name} - {App_build}{file_name}")
+            main_window.setWindowTitle(f"{App_name} - Build {App_build} - {file_name}")
         
         # Update additional labels if available
         if hasattr(main_window, 'file_path_label'):

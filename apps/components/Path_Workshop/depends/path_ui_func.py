@@ -1,4 +1,4 @@
-#this belongs in apps/components/Path_Workshop/depends/path_ui_func.py - Version: 13
+#this belongs in apps/components/Path_Workshop/depends/path_ui_func.py - Version: 14
 # X-Seti - October 20 2026 - IMG Factory 1.6 - Path Workshop UI
 
 """
@@ -93,9 +93,13 @@ def _is_standalone():
 STANDALONE_MODE = _is_standalone()
 DEBUG_STANDALONE = False
 App_name  = "Path Workshop"
-App_build = "Oct 2026"
 App_auth  = "X-Seti"
-Build     = "Build 2"
+App_release      = 2                              # raise by hand for each release
+App_version_file = "components/Path_Workshop/path_workshop.py"   # App_file_version follows this file
+App_file_version = 15                             # must match its Version: N (tests/test_app_build.py)
+App_build        = f"{App_release}.{App_file_version}"   # e.g. 2.N
+App_date         = "Oct 2026"
+Build            = f"Build {App_build}"
 
 
 from apps.methods.titlebar_func import TitlebarMixin
@@ -376,7 +380,7 @@ class RadarGridWidget(QWidget):
             self._workshop._end_node_drag()
 
 
-class PathUIMixin(TitlebarMixin): #vers 2
+class PathUIMixin(TitlebarMixin): #vers 3
     """Titlebar, ribbons, panels, settings, menus, theme."""
 
 
@@ -942,7 +946,7 @@ class PathUIMixin(TitlebarMixin): #vers 2
 
     # Settings and about
 
-    def _show_about(self): #vers 4
+    def _show_about(self): #vers 5
         """Path Workshop quick start."""
         html = ("<p style='font-size:11px; color:#888;'><b>{}</b> &middot; {} &middot; {} &middot; {}</p><hr>"
                 "<h3>Quick Start</h3><ol>"
@@ -953,13 +957,13 @@ class PathUIMixin(TitlebarMixin): #vers 2
                 "Link (L) sets a node's next node, Del deletes.</li>"
                 "<li>Ctrl+S saves IPL / IDE path sections and SA nodes files (backups kept).</li></ol>"
                 "<h3>Keys</h3><p>+ / - zoom, Ctrl+0 fit, middle-drag or arrows pan, Home resets, Ctrl+Z undo.</p>"
-                ).format(App_name, Build, App_build, App_auth)
+                ).format(App_name, Build, App_date, App_auth)
         QMessageBox.about(self, f"{App_name} - Help", html)
 
-    def _show_info(self): #vers 1
+    def _show_info(self): #vers 2
         lines = [
-            f"<b>{App_name}</b>  Build {Build}",
-            f"Author: {App_auth}  —  {App_build}",
+            f"<b>{App_name}</b>  {Build}",
+            f"Author: {App_auth}  —  {App_date}",
             "",
             "GTA path editor on the radar map",
             "Supports: SA · VC · VCS · LC · LCS · SOL · Custom",

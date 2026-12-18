@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-#this belongs in apps/components/Img_Factory/imgfactory.py - Version: 137
+#this belongs in apps/components/Img_Factory/imgfactory.py - Version: 138
 # X-Seti - Feb 24 2026 - IMG Factory 1.6 - Icon system, button layout
 
 """
@@ -141,7 +141,7 @@ from apps.methods.imgfactory_svg_icons import (
 
 
 # App metadata - imported from app_info.py to avoid circular imports
-from apps.app_info import App_name, App_build, App_auth, App_build_num, get_full_build
+from apps.app_info import App_name, App_build, App_auth, get_full_build
 
 ##Methods list -
 
@@ -1962,7 +1962,7 @@ class IMGFactory(QMainWindow):
     # INTEGRATION FIX for imgfactory.py:
 
 
-    def _update_ui_for_loaded_col(self): #vers 3
+    def _update_ui_for_loaded_col(self): #vers 4
         """Update UI when COL file is loaded - Uses proper methods/populate_col_table.py"""
         if not hasattr(self, 'current_col') or not self.current_col:
             self.log_message("_update_ui_for_loaded_col called but no current_col")
@@ -1972,7 +1972,7 @@ class IMGFactory(QMainWindow):
             # Update window title
             if hasattr(self.current_col, 'file_path'):
                 file_name = os.path.basename(self.current_col.file_path)
-                self.setWindowTitle(f"{App_name} - {App_build}{file_name}")
+                self.setWindowTitle(f"{App_name} - Build {App_build} - {file_name}")
 
             # Use proper COL table population from apps.methods.
             if hasattr(self, 'gui_layout') and hasattr(self.gui_layout, 'table'):
@@ -3332,7 +3332,7 @@ class IMGFactory(QMainWindow):
 
 
 
-    def _on_col_loaded(self, col_file): #vers 1 #Restore
+    def _on_col_loaded(self, col_file): #vers 2 #Restore
         """Handle COL file loaded - UPDATED with styling"""
         try:
             self.current_col = col_file
@@ -3371,7 +3371,7 @@ class IMGFactory(QMainWindow):
 
             # Update window title to show current file
             file_name = os.path.basename(col_file.file_path) if hasattr(col_file, 'file_path') else "Unknown COL"
-            self.setWindowTitle(f"{App_name} - {App_build}{file_name}")
+            self.setWindowTitle(f"{App_name} - Build {App_build} - {file_name}")
 
             model_count = len(col_file.models) if hasattr(col_file, 'models') and col_file.models else 0
             self.log_message(f"Loaded: {file_name} ({model_count} models)")
@@ -3395,7 +3395,7 @@ class IMGFactory(QMainWindow):
             self.log_message(f"Progress: {progress}% - {status}")
 
 
-    def _on_img_loaded(self, img_file, tab_index: int = -1): #vers 5
+    def _on_img_loaded(self, img_file, tab_index: int = -1): #vers 6
         """Handle IMG loading completion — tab_index comes from the thread signal."""
         try:
             self.current_img = img_file
@@ -3462,7 +3462,7 @@ class IMGFactory(QMainWindow):
 
             # Update window title + tab header label
             file_name = os.path.basename(img_file.file_path)
-            self.setWindowTitle(f"{App_name} - {App_build}{file_name}")
+            self.setWindowTitle(f"{App_name} - Build {App_build} - {file_name}")
             # Sync the inline tab header label
             if tab_widget and hasattr(tab_widget, 'tab_name_lbl'):
                 tab_widget.tab_name_lbl.setText(file_name)

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-#this belongs in apps/components/Breakable_Editor/breakable_editor.py - Version: 10
+#this belongs in apps/components/Breakable_Editor/breakable_editor.py - Version: 11
 # X-Seti - May08 2026 - Img Factory 1.6 - Breakable Objects Editor
 
 """
@@ -318,10 +318,16 @@ class BreakableParser: #vers 2
 # Editor
 #                                                                              
 
-class BreakableEditor(RibbonIconsMixin, RibbonMixin, GUIWorkshop): #vers 3
+App_release      = 1                              # raise by hand for each release
+App_file_version = 11                             # must match Version: N at the top (tests/test_app_build.py)
+App_build        = f"{App_release}.{App_file_version}"   # e.g. 1.N
+Build            = f"Build {App_build}"
+
+
+class BreakableEditor(RibbonIconsMixin, RibbonMixin, GUIWorkshop): #vers 4
     App_name   = "Breakable Objects Editor"
     App_icon   = "breakable_app_icon"
-    App_build  = "Build 1"
+    App_build  = Build
     App_auth   = "X-Seti"
     config_key = "breakable_editor"
     _ribbon_name = "breakable_editor"

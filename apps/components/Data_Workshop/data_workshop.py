@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-#this belongs in apps/components/Data_Workshop/data_workshop.py - Version: 13
+#this belongs in apps/components/Data_Workshop/data_workshop.py - Version: 14
 # X-Seti - Apr 2026 - IMG Factory 1.6 - Data Workshop (IDE / IPL / DAT)
 # Item Placement List editor for GTA III / VC / SA / SOL
 # Built on GUIWorkshop base (temp_workshop pattern)
@@ -44,7 +44,10 @@ except ImportError:
         add_icon = info_icon = staticmethod(_s)
 
 App_name = "Data Workshop"
-Build    = "Build 2"
+App_release      = 2                              # raise by hand for each release
+App_file_version = 14                             # must match Version: N at the top (tests/test_app_build.py)
+App_build        = f"{App_release}.{App_file_version}"   # e.g. 2.N
+Build            = f"Build {App_build}"
 
 
 # =============================================================================

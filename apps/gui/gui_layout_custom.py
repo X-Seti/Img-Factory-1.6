@@ -1,4 +1,4 @@
-#this belongs in apps/gui/gui_layout_custom.py - Version: 38
+#this belongs in apps/gui/gui_layout_custom.py - Version: 39
 # X-Seti - February04 2026 - Img Factory 1.6 - Custom UI Module
 
 from PyQt6.QtWidgets import (
@@ -2385,18 +2385,19 @@ Coordinates are int16 / 8. Links between areas use (area, node) pairs.</p>
 
         dialog.exec()
 
-    def _show_imgfactory_info(self): #vers 2
+    def _show_imgfactory_info(self): #vers 3
         """Show IMG Factory application information dialog"""
         from PyQt6.QtWidgets import QDialog, QVBoxLayout, QLabel, QPushButton, QTextEdit
         from PyQt6.QtCore import Qt
         from PyQt6.QtGui import QFont
 
         try:
-            from apps.components.Img_Factory.imgfactory import App_name, App_auth, App_build
+            from apps.app_info import App_name, App_auth, App_build, App_date
         except:
             App_name = "IMG Factory"
             App_auth = "X-Seti"
             App_build = "1.6"
+            App_date = ""
 
         dialog = QDialog(self.main_window)
         dialog.setWindowTitle("About IMG Factory")
@@ -2453,7 +2454,7 @@ Coordinates are int16 / 8. Links between areas use (area, node) pairs.</p>
 
         # Version info
         from apps.app_info import get_full_build
-        version_info = QLabel(f"{get_full_build()} | {App_build}")
+        version_info = QLabel(f"{get_full_build()} | {App_date}")
         version_info.setAlignment(Qt.AlignmentFlag.AlignCenter)
         version_info.setStyleSheet("color: palette(placeholder-text); font-size: 10px;")
         layout.addWidget(version_info)

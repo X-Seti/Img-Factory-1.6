@@ -29,7 +29,7 @@ from PyQt6.QtWidgets import (
 )
 from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtGui import QFont
-from apps.app_info import App_name, App_build, App_auth, App_build_num, get_full_build
+from apps.app_info import App_name, App_build, App_auth, get_full_build
 from apps.methods.img_factory_settings import get_user_config_dir
 
 

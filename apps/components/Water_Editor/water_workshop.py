@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-#this belongs in apps/components/Water_Editor/water_workshop.py - Version: 29
+#this belongs in apps/components/Water_Editor/water_workshop.py - Version: 30
 # X-Seti - Apr 2026 - IMG Factory 1.6 - Water Workshop
 # Built on temp_workshop.py / GUIWorkshop base
 
@@ -210,8 +210,11 @@ from apps.methods.ribbon_system import RibbonMixin
 from apps.methods.ribbon_dialog import RibbonIconsMixin
 
 App_name  = "Water Workshop"
-App_build = "Apr 2026"
-Build     = "Build 10"
+App_release      = 10                              # raise by hand for each release
+App_file_version = 30                             # must match Version: N at the top (tests/test_app_build.py)
+App_build        = f"{App_release}.{App_file_version}"   # e.g. 10.N
+App_date         = "Apr 2026"
+Build            = f"Build {App_build}"
 
 # SECTION 1 - Parsers
 

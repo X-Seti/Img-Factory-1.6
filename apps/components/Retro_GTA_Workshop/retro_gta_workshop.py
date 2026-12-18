@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-#this belongs in apps/components/Retro_GTA_Workshop/retro_gta_workshop.py - Version: 24
+#this belongs in apps/components/Retro_GTA_Workshop/retro_gta_workshop.py - Version: 25
 # X-Seti - October 23 2026 - IMG Factory 1.6 - Retro GTA Workshop
 # Built on GUIWorkshop base (same as Capture / Water Workshop)
 
@@ -94,7 +94,10 @@ from apps.components.Retro_GTA_Workshop.depends.retro_xref_func import RetroXRef
 from apps.components.Retro_GTA_Workshop.depends.retro_tiles_func import RetroTilesMixin
 
 App_name = "Retro GTA Workshop"
-Build = "Build 1"
+App_release      = 1                              # raise by hand for each release
+App_file_version = 25                             # must match Version: N at the top (tests/test_app_build.py)
+App_build        = f"{App_release}.{App_file_version}"   # e.g. 1.N
+Build            = f"Build {App_build}"
 
 
 class RetroGTAWorkshop(RetroBlockMixin, RetroMapDataMixin, RetroMapImageMixin, RetroMediaMixin, RetroMeshMixin, RetroMissionMixin, RetroPortMixin, RetroTilesMixin,

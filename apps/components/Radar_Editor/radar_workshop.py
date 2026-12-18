@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-#this belongs in apps/components/Radar_Editor/radar_workshop.py - Version: 47
+#this belongs in apps/components/Radar_Editor/radar_workshop.py - Version: 48
 # X-Seti - Apr 2026 - IMG Factory 1.6 - Radar Workshop
 # Based on gui_template.py (GUIWorkshop base)
 # Layout: left panel hidden | centre=tile list | right=radar grid preview
@@ -56,9 +56,12 @@ def _is_standalone():
 STANDALONE_MODE = _is_standalone()
 DEBUG_STANDALONE = False
 App_name  = "Radar Workshop"
-App_build = "Apr 2026"
 App_auth  = "X-Seti"
-Build     = "Build 357"
+App_release      = 357                              # raise by hand for each release
+App_file_version = 48                             # must match Version: N at the top (tests/test_app_build.py)
+App_build        = f"{App_release}.{App_file_version}"   # e.g. 357.N
+App_date         = "Apr 2026"
+Build            = f"Build {App_build}"
 
 
 #    Infrastructure imports
@@ -1520,7 +1523,7 @@ _GAME_WORLD_BOUNDS = {
 }
 
 
-class RadarWorkshop(TitlebarMixin, RibbonIconsMixin, RibbonMixin, DockPanelsMixin, ToolMenuMixin, QWidget): #vers 5
+class RadarWorkshop(TitlebarMixin, RibbonIconsMixin, RibbonMixin, DockPanelsMixin, ToolMenuMixin, QWidget): #vers 6
     _ribbon_name = "radar_workshop"
     TITLEBAR_DOCKED_VISIBLE = False   # docked: IMG Factory tab bar and Menu are used
     _OUTER_LAYOUT_VERSION = 1      # Tiles dock
@@ -4420,10 +4423,10 @@ class RadarWorkshop(TitlebarMixin, RibbonIconsMixin, RibbonMixin, DockPanelsMixi
         layout.addLayout(btn_row)
         dlg.exec()
 
-    def _show_info(self): #vers 1
+    def _show_info(self): #vers 2
         lines = [
-            f"<b>{App_name}</b>  Build {Build}",
-            f"Author: {App_auth}  —  {App_build}",
+            f"<b>{App_name}</b>  {Build}",
+            f"Author: {App_auth}  —  {App_date}",
             "",
             "GTA radar tile editor",
             "Supports: SA · VC · VCS · LC · LCS · SOL · Custom",

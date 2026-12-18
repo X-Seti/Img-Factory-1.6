@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-#this belongs in apps/components/Col_Editor/col_workshop.py - Version: 135
+#this belongs in apps/components/Col_Editor/col_workshop.py - Version: 136
 # X-Seti - August10 2025 - Converted col editor using gui base template.
 
 """
@@ -43,7 +43,7 @@ from apps.components.Col_Editor.depends.col_paint_func import COLPaintMixin
 from apps.components.Col_Editor.depends.col_edit_func import COLEditMixin
 from apps.components.Col_Editor.depends.col_list_func import COLListMixin
 from apps.components.Col_Editor.depends.col_core_logic_func import COLCoreLogicMixin
-from apps.components.Col_Editor.depends.col_setup_ui_func import COLSetupUIMixin, App_name, App_build
+from apps.components.Col_Editor.depends.col_setup_ui_func import COLSetupUIMixin, App_name, App_build, App_date
 from apps.methods.ribbon_dialog import RibbonIconsMixin
 from apps.methods.doc_tabs import DocTabsMixin
 from apps.methods.dock_panels import DockPanelsMixin
@@ -88,7 +88,7 @@ DEBUG_STANDALONE = False
 # SplitterSizesMixin - methods/grip_splitter.py
 
 
-class COLWorkshop(COLWindowMixin, COLSetupUIMixin, COLCoreLogicMixin, COLListMixin, COLPaintMixin, COLEditMixin, DocTabsMixin, RibbonIconsMixin, DockPanelsMixin, GLViewportMixin, ToolMenuMixin, QWidget): #vers 15
+class COLWorkshop(COLWindowMixin, COLSetupUIMixin, COLCoreLogicMixin, COLListMixin, COLPaintMixin, COLEditMixin, DocTabsMixin, RibbonIconsMixin, DockPanelsMixin, GLViewportMixin, ToolMenuMixin, QWidget): #vers 16
     """COL Workshop - Main window"""
 
     #    ToolMenuMixin implementation                                      
@@ -1303,7 +1303,7 @@ class COLWorkshop(COLWindowMixin, COLSetupUIMixin, COLCoreLogicMixin, COLListMix
         """Ribbon layout, presets and custom icons file."""
         return get_user_config_dir() / 'col_workshop.json'
 
-    def _show_col_info(self): #vers 5
+    def _show_col_info(self): #vers 6
         """About COL Workshop: author, version, features, shortcuts."""
         dialog = QDialog(self)
         dialog.setWindowTitle("About COL Workshop")
@@ -1325,7 +1325,7 @@ class COLWorkshop(COLWindowMixin, COLSetupUIMixin, COLCoreLogicMixin, COLListMix
         layout.addWidget(author_label)
 
         # Version info
-        version_label = QLabel(f"Build {App_build} - September 2026")
+        version_label = QLabel(f"Build {App_build} - {App_date}")
         version_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         layout.addWidget(version_label)
 

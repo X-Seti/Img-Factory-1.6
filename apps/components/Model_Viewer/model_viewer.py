@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-#this belongs in apps/components/Model_Viewer/model_viewer.py - Version: 12
+#this belongs in apps/components/Model_Viewer/model_viewer.py - Version: 13
 # X-Seti - May10 2026 - IMG Factory 1.6 - DFF Model Viewer
 """
 DFF Model Viewer - OpenGL hardware 3D viewer for GTA RenderWare DFF files.
@@ -86,8 +86,11 @@ STANDALONE_MODE = _is_standalone()
 DEBUG_STANDALONE = False
 
 App_name  = "Model Viewer"
-App_build = "May 2026"
-Build     = "Build 023"
+App_release      = 23                              # raise by hand for each release
+App_file_version = 13                             # must match Version: N at the top (tests/test_app_build.py)
+App_build        = f"{App_release}.{App_file_version}"   # e.g. 23.N
+App_date         = "May 2026"
+Build            = f"Build {App_build}"
 
 
 #    Infrastructure imports
@@ -198,7 +201,7 @@ class MVSettings:
 # DFFViewport imported from apps.methods.dff_viewport
 
 # - Main workshop widget (RadarWorkshop pattern)
-class ModelViewer(RibbonIconsMixin, RibbonMixin, GUIWorkshop): #vers 2
+class ModelViewer(RibbonIconsMixin, RibbonMixin, GUIWorkshop): #vers 3
     """Model Viewer — GUIWorkshop: ribbons + Ribbon Manager, Model / View docks, DFFViewport centre."""
 
     App_name        = App_name
@@ -544,7 +547,7 @@ class ModelViewer(RibbonIconsMixin, RibbonMixin, GUIWorkshop): #vers 2
 
 
     # - settings dialog
-    def _show_workshop_settings(self): #vers 3
+    def _show_workshop_settings(self): #vers 4
         dlg = QDialog(self); dlg.setWindowTitle("Model Viewer Settings"); dlg.resize(400,300)
         lay = QVBoxLayout(dlg)
         tabs = QTabWidget(); lay.addWidget(tabs, 1)
@@ -558,7 +561,7 @@ class ModelViewer(RibbonIconsMixin, RibbonMixin, GUIWorkshop): #vers 2
 
         # About tab
         about = QWidget(); al = QVBoxLayout(about)
-        al.addWidget(QLabel(f"{App_name}\n{Build}\n{App_build}"))
+        al.addWidget(QLabel(f"{App_name}\n{Build}\n{App_date}"))
         from apps.methods.ui_sizes import add_sizes_tab       # own sizes or global
         add_sizes_tab(self, tabs)
         tabs.addTab(about, "About")
@@ -686,8 +689,8 @@ class ModelViewer(RibbonIconsMixin, RibbonMixin, GUIWorkshop): #vers 2
         lay.addLayout(btn_row)
         dlg.exec()
 
-    def _show_about(self): #vers 1
-        QMessageBox.about(self, App_name, f"{App_name}\n{Build} — {App_build}\n\nOpenGL DFF viewer for GTA models.")
+    def _show_about(self): #vers 2
+        QMessageBox.about(self, App_name, f"{App_name}\n{Build} — {App_date}\n\nOpenGL DFF viewer for GTA models.")
 
     def _launch_theme_settings(self): #vers 2
         try:

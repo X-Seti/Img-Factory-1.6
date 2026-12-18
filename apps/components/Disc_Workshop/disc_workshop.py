@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-#this belongs in apps/components/Disc_Workshop/disc_workshop.py - Version: 4
+#this belongs in apps/components/Disc_Workshop/disc_workshop.py - Version: 5
 # X-Seti - October 23 2026 - IMG Factory 1.6 - Disc Workshop
 # Built on GUIWorkshop base (same as Capture / Retro GTA Workshop)
 
@@ -50,7 +50,10 @@ from apps.methods.ribbon_system import RibbonMixin
 from apps.methods.ribbon_dialog import RibbonIconsMixin
 
 App_name = "Disc Workshop"
-Build = "Build 1"
+App_release      = 1                              # raise by hand for each release
+App_file_version = 5                             # must match Version: N at the top (tests/test_app_build.py)
+App_build        = f"{App_release}.{App_file_version}"   # e.g. 1.N
+Build            = f"Build {App_build}"
 KIND_LABEL = {'data': 'Data', 'form2': 'Video / XA (raw 2336)', 'audio': 'CD audio (.wav)', 'dir': 'Folder'}
 RETRO_EXTS = ('.gmp', '.sty', '.cmp', '.g24')
 
