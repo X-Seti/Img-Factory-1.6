@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-#this belongs in apps/utils/app_settings_system.py - Version: 117
+#this belongs in apps/utils/app_settings_system.py - Version: 118
 # $vers" X-Seti - June26, 2025 - App Factory - Package theme settings
 
 """
@@ -44,6 +44,7 @@ from apps.utils.depends.appsys_demo_func import AppsysDemoMixin
 from apps.utils.depends.appsys_gallery_func import AppsysGalleryMixin
 from apps.utils.depends.appsys_gadgets_func import AppsysGadgetsMixin
 from apps.utils.depends.appsys_plasma_func import AppsysPlasmaMixin
+from apps.utils.depends.appsys_glass_func import AppsysGlassMixin
 from apps.utils.depends.appsys_panel_test_func import AppsysPanelTestMixin
 from apps.utils.depends.App_System_Setting_Svg_icons import IconProvider
 from apps.methods.dock_panels import DockPanelsMixin
@@ -1821,7 +1822,8 @@ THEME_EFFECT_KEYS = ("color_alpha", "color_alpha_off", "panel_fill_dir", "panel_
                      "panel_bg_image", "panel_bg_image_mode", "panel_bg_image_opacity",
                      "panel_bg_image_all", "titlebar_opacity", "panel_opacity",
                      "button_opacity", "widget_opacity", "tabs_opacity", "splitter_opacity",
-                     "see_through", "viewport_solid", "image_titlebar", "button_style", "progressbar_style", "progressbar_height")
+                     "see_through", "viewport_solid", "image_titlebar", "button_style", "progressbar_style", "progressbar_height",
+                     "glass_texture", "glass_strength", "glass_blur")
 
 # Panel effect colours: the theme's own come before the ones in the settings
 PANEL_EFFECT_COLORS = ("panel_bg", "bg_primary", "bg_secondary", "panel_fill_a", "panel_fill_b", "panel_grad_stop1",
@@ -2151,6 +2153,9 @@ class AppSettings:
             'panel_bg_image_opacity':    100,
             'panel_bg_image_all':        False,
             'see_through':               False,       # no image: desktop shows through
+            'glass_texture':             'None',      # texture over see-through windows (appsys_glass)
+            'glass_strength':            40,
+            'glass_blur':                True,        # ask KWin to blur behind see-through windows
             'viewport_solid':            True,        # viewports / canvases never bleed through
             'image_titlebar':            0,           # 0 panels + titlebar, 1 panels only, 2 titlebar only
             'button_style':              'flat',
@@ -3769,7 +3774,7 @@ class AppPanelEffect: #vers 2
         widget.update()
 
     @staticmethod
-    def _draw_under(widget): #vers 5
+    def _draw_under(widget): #vers 6
         """Image then the widget's colour as a tint at Transparency opacity;
         see-through (no image): the tint alone, desktop shows behind."""
         from PyQt6.QtGui import QPainter, QColor
@@ -3799,6 +3804,9 @@ class AppPanelEffect: #vers 2
             else:                                      # see-through: tint only
                 tint.setAlphaF(alpha * tint.alphaF())
                 p.fillRect(r, tint)
+            if widget.isWindow():                      # glass texture over the whole window
+                from apps.utils.depends.appsys_glass import paint_glass
+                paint_glass(p, r, cs.get('glass_texture', 'None'), cs.get('glass_strength', 40) / 100)
         finally:
             p.end()
 
@@ -4188,7 +4196,7 @@ def _gl_workshop_roots(top): #vers 1
     return roots
 
 
-def _apply_see_through(window, cs, on): #vers 5
+def _apply_see_through(window, cs, on): #vers 6
     """Containers transparent and the top window translucent with its own tint:
     desktop shows through (no image). Viewports and docked GL workshops stay opaque."""
     from PyQt6.QtWidgets import (QWidget, QFrame, QMainWindow, QSplitter, QStackedWidget,
@@ -4215,9 +4223,37 @@ def _apply_see_through(window, cs, on): #vers 5
     top.setStyleSheet(ss + rule if on else ss)
     if top.testAttribute(Qt.WidgetAttribute.WA_TranslucentBackground) != on:
         top.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground, on)
-        if top.isVisible() and top.isWindow():         # native window must be recreated
-            geo = top.geometry()
-            top.hide(); top.show(); top.setGeometry(geo)
+        if top.isVisible() and top.isWindow():         # native window must be recreated: hiding keeps
+            geo = top.geometry()                       # the old one, without an alpha channel
+            top.hide()
+            top.destroy()                              # new native window, with the alpha channel
+            top.create()
+            top.show(); top.setGeometry(geo)
+    _keep_blur(top, on and cs.get('glass_blur', True))
+
+
+class _BlurKeeper(QObject): #vers 1
+    """Asks KWin again for blur each time the window is shown (a new native window forgets)."""
+
+    def eventFilter(self, obj, event): #vers 1
+        from PyQt6.QtCore import QEvent
+        if event.type() == QEvent.Type.Show and getattr(obj, '_glass_blur_on', False):
+            from apps.utils.depends.appsys_glass import request_blur
+            request_blur(obj, True)
+        return False
+
+
+def _keep_blur(top, on): #vers 1
+    """Blur behind a see-through window, now and whenever it is shown again."""
+    from apps.utils.depends.appsys_glass import request_blur
+    if not top.isWindow() or getattr(top, '_glass_blur_on', False) == on:
+        return
+    top._glass_blur_on = on
+    if getattr(top, '_glass_blur_keeper', None) is None:
+        top._glass_blur_keeper = _BlurKeeper(top)
+        top.installEventFilter(top._glass_blur_keeper)
+    if top.isVisible():
+        request_blur(top, on)
 
 
 BUTTON_STYLES_CSS = ('gradient_h', 'gradient_v', 'gradient_45', 'banded', 'bump', 'amiga_wb', 'half_shine',
@@ -4649,7 +4685,7 @@ class PanelPreviewWidget(QWidget): #vers 1
 
 class SettingsDialog(AppsysWinMixin, AppsysUIMixin, AppsysLogicMixin, AppsysPanelTestMixin,
                      AppsysDemoMixin, AppsysGalleryMixin, AppsysGadgetsMixin, AppsysPlasmaMixin,
-                     DockPanelsMixin, QDialog): #vers 21
+                     AppsysGlassMixin, DockPanelsMixin, QDialog): #vers 22
     """Settings dialog for theme and preference management"""
 
     themeChanged = pyqtSignal(str)  # theme_name

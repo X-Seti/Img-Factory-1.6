@@ -1,4 +1,4 @@
-#this belongs in apps/utils/depends/appsys_ui_func.py - Version: 20
+#this belongs in apps/utils/depends/appsys_ui_func.py - Version: 21
 # X-Seti - October 20 2026 - IMG Factory 1.6 - Settings Dialog UI
 
 """
@@ -2255,7 +2255,7 @@ Ready for operations..."""
         return widget
 
 
-    def _create_panels_tab(self): #vers 5
+    def _create_panels_tab(self): #vers 6
         """Panels tab: four live previews stacked on the left; background image,
         transparency and gadgets settings on the right.
         Fill / Gradient / Pattern colours are in the Colors tab."""
@@ -2397,6 +2397,7 @@ Ready for operations..."""
             lambda on: self.app_settings.current_settings.__setitem__("viewport_solid", on))
         tgl.addWidget(self._viewport_solid_chk, 7, 0, 1, 3)
         il.addWidget(trans_group)
+        il.addWidget(self._create_glass_group())
         il.addStretch()
 
         bg_scroll = QScrollArea(); bg_scroll.setWidgetResizable(True)

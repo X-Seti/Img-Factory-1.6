@@ -1,4 +1,4 @@
-#this belongs in apps/utils/depends/appsys_logic_func.py - Version: 15
+#this belongs in apps/utils/depends/appsys_logic_func.py - Version: 16
 # X-Seti - October 20 2026 - IMG Factory 1.6 - Settings Dialog Logic
 
 """
@@ -1107,7 +1107,7 @@ class AppsysLogicMixin: #vers 1
         self.app_settings.current_settings["color_alpha_off"] = sorted(off)
 
 
-    def _load_panel_controls(self): #vers 7
+    def _load_panel_controls(self): #vers 8
         """Show current panel image, transparency and colour alpha settings."""
         from apps.utils.app_settings_system import ALPHA_COLOR_KEYS
         cs = self.app_settings.current_settings
@@ -1129,6 +1129,8 @@ class AppsysLogicMixin: #vers 1
         if hasattr(self, '_see_through_chk'):
             self._see_through_chk.setChecked(bool(cs.get("see_through", False)))
             self._viewport_solid_chk.setChecked(bool(cs.get("viewport_solid", True)))
+        if hasattr(self, '_glass_texture_combo'):
+            self._load_glass_controls()
 
 
     def _browse_panel_bg_image(self): #vers 1

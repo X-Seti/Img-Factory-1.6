@@ -1,12 +1,15 @@
-#this belongs in root /ChangeLog.md - Version: 497
+#this belongs in root /ChangeLog.md - Version: 498
 
 
 
 - TODO - App Settings: green MATE theme from the old desktop - menu bars #577b54 to #164716, see-through grey windows #5f5f5f, buttons #686868, black glass title bars #13190f, terminal #020202. Window border is Xseti.emerald (2015): title bar #0c0c0c at 32%, white text with black halo, corners rounded 20 top left and bottom right. GTK theme for the green and grey still to find.
-- TODO - App Settings: make our own window decorations and panel themes, with blur and transparency. Windows: Aurorae (Plasma 5 / 6), panels: Plasma styles.
+- TODO - App Settings: make our own window decorations, with blur and transparency (Aurorae, Plasma 5 / 6). Bottom border as a status bar to match the title bar; tools' own status bar in the same glass.
+- TODO - App Settings: blur behind on native Wayland (Python can't reach the window's surface): for now the Glass / Better Blur DX KWin effect with force blur by window class; shadow on / off for tools' own frames.
 - TODO - App Settings: steps - Emerald to Aurorae converter (Xseti converted as a test), Aurorae export from any theme, decoration editor with live preview.
 - TODO - App Settings: window gadget styles for the tools' own title bars (Window Gadgets dialog covers KDE window themes).
 - TODO - App Settings: Emerald export (needs a set of drawn pictures).
+- Dec 18 2026 - App Settings v118: Glass for see-through windows (Panels > Background): frosted, smudged, water, reeded, pebbled, rain, gloss, edge glow, with strength. KWin asked to blur behind see-through windows (X11 / XWayland). KWin blur and noise strength set from App Settings.
+- Dec 18 2026 - App Settings v118: turning see-through on with the window open now works (hiding and showing kept the old window, with no alpha).
 - Dec 18 2026 - App Settings v117: Plasma Style dialog - panels, popups and tooltips for Plasma 5 / 6 in the theme's colours: see-through, blur, background contrast, adaptive, corners, outline, shadow. Preview over your wallpaper, take the look of any Plasma style, keep it with the theme, Use it now. Checked in plasmashell 5.27.
 - Dec 18 2026 - App Settings v117: Plasma style export uses the theme's panel settings (was colours only).
 - Dec 18 2026 - App Settings v116: Window Gadgets dialog - give any KDE window theme (Aurorae) other gadgets: built-in Plastik, Flat and Amiga styles, or gadgets taken from Aurorae and Emerald themes. Live preview, fine tune sizes, import / export sets, Use it now.
