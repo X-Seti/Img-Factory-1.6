@@ -1,11 +1,12 @@
 #!/bin/bash
-#this belongs in root /sync_app_settings.sh - Version: 8
+#this belongs in root /sync_app_settings.sh - Version: 9
 # X-Seti - December16 2026 - Copy App Settings from IMG Factory to App-Settings-System and the tools with their own copy
 #
 # Usage: ./sync_app_settings.sh [folder holding the repos]     (default: the folder IMG Factory is in)
 # App-Settings-System gets every file. A tool with its own copy gets App Settings plus the helper files it lacks;
 # its own helpers stay. Tools that link to App-Settings-System are skipped.
 # Existing themes are never replaced. Nothing is committed: check, then push as usual.
+# SYNC_SKIP="repo1 repo2" leaves those repos out (update_all.sh uses it for repos that did not pull).
 
 SRC="$(cd "$(dirname "$0")" && pwd)/apps"
 REPOS="${1:-$(dirname "$(dirname "$SRC")")}"
@@ -32,6 +33,10 @@ for to in "$REPOS"/*/apps "$REPOS"/*/gui/apps "$REPOS"/*/*/gui/apps; do
     [ "$to" -ef "$SRC" ] && continue
     name="${to#"$REPOS"/}"
     name="${name%/apps}"
+    if [[ " $SYNC_SKIP " == *" ${name%%/*} "* ]]; then
+        echo "$name: not up to date, skipped"
+        continue
+    fi
     if [ "$to/utils" -ef "$REPOS/App-Settings-System/apps/utils" ] && [ "$name" != App-Settings-System ]; then
         echo "$name: linked, skipped"
         continue
