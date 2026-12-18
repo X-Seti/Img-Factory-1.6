@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-#this belongs in apps/utils/app_settings_system.py - Version: 118
+#this belongs in apps/utils/app_settings_system.py - Version: 119
 # $vers" X-Seti - June26, 2025 - App Factory - Package theme settings
 
 """
@@ -94,7 +94,9 @@ def get_titlebar_sizes(app_settings=None) -> dict: #vers 1
         'icon_size':  cs.get('titlebar_icon_size',     20),
         'btn_height': cs.get('button_size',            24),
     }
-App_build = "23.69" #32 is from version 32 up top.
+App_release = 23                                       # raise by hand for each release
+App_file_version = 119                                 # must match Version: N at the top (tests/test_app_build.py)
+App_build = f"{App_release}.{App_file_version}"        # shown in the title bar, e.g. 23.119
 App_auth = "X-Seti"
 
 

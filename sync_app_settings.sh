@@ -1,5 +1,5 @@
 #!/bin/bash
-#this belongs in root /sync_app_settings.sh - Version: 9
+#this belongs in root /sync_app_settings.sh - Version: 10
 # X-Seti - December16 2026 - Copy App Settings from IMG Factory to App-Settings-System and the tools with their own copy
 #
 # Usage: ./sync_app_settings.sh [folder holding the repos]     (default: the folder IMG Factory is in)
@@ -27,6 +27,16 @@ copy() {    # copy <file> <apps folder>: only when different
     mkdir -p "$(dirname "$2/$1")"
     cp "$SRC/$1" "$2/$1" && count=$((count + 1))
 }
+
+
+# The title bar build number (App_file_version) must match the file's Version: N
+main="$SRC/utils/app_settings_system.py"
+header=$(head -3 "$main" | grep -o 'Version: [0-9]*' | grep -o '[0-9]*')
+number=$(grep -m1 -o '^App_file_version = [0-9]*' "$main" | grep -o '[0-9]*$')
+if [ "$header" != "$number" ]; then
+    echo "app_settings_system.py: Version $header at the top but App_file_version = $number - make them match first"
+    exit 1
+fi
 
 for to in "$REPOS"/*/apps "$REPOS"/*/gui/apps "$REPOS"/*/*/gui/apps; do
     [ -f "$to/utils/app_settings_system.py" ] || continue

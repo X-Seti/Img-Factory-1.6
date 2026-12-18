@@ -1,4 +1,4 @@
-#this belongs in root /ChangeLog.md - Version: 498
+#this belongs in root /ChangeLog.md - Version: 499
 
 
 
@@ -8,6 +8,7 @@
 - TODO - App Settings: steps - Emerald to Aurorae converter (Xseti converted as a test), Aurorae export from any theme, decoration editor with live preview.
 - TODO - App Settings: window gadget styles for the tools' own title bars (Window Gadgets dialog covers KDE window themes).
 - TODO - App Settings: Emerald export (needs a set of drawn pictures).
+- Dec 18 2026 - App Settings v119: title bar build number follows the file version (showed 23.69 since version 69). App_file_version checked by a test and by sync_app_settings.sh.
 - Dec 18 2026 - App Settings v118: Glass for see-through windows (Panels > Background): frosted, smudged, water, reeded, pebbled, rain, gloss, edge glow, with strength. KWin asked to blur behind see-through windows (X11 / XWayland). KWin blur and noise strength set from App Settings.
 - Dec 18 2026 - App Settings v118: turning see-through on with the window open now works (hiding and showing kept the old window, with no alpha).
 - Dec 18 2026 - App Settings v117: Plasma Style dialog - panels, popups and tooltips for Plasma 5 / 6 in the theme's colours: see-through, blur, background contrast, adaptive, corners, outline, shadow. Preview over your wallpaper, take the look of any Plasma style, keep it with the theme, Use it now. Checked in plasmashell 5.27.
