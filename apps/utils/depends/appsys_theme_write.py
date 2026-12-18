@@ -1,4 +1,4 @@
-#this belongs in apps/utils/depends/appsys_theme_write.py - Version: 2
+#this belongs in apps/utils/depends/appsys_theme_write.py - Version: 3
 # X-Seti - December16 2026 - IMG Factory 1.6 - App Settings write desktop themes
 
 """
@@ -22,7 +22,6 @@ Emerald draws its borders from picture files, so a theme can't be made from colo
 # _rgb
 # _xpm
 
-import json
 import re
 from pathlib import Path
 
@@ -83,15 +82,10 @@ def write_kde(parts, path) -> None: #vers 1
     Path(path).write_text("\n".join(out), encoding="utf-8")
 
 
-def write_plasma(parts, folder) -> None: #vers 1
-    """Plasma style folder: colours only, shapes come from the default style."""
-    folder = Path(folder)
-    folder.mkdir(parents=True)
-    write_kde(parts, folder / "colors")
-    (folder / "metadata.json").write_text(json.dumps({
-        "KPlugin": {"Id": folder.name, "Name": parts["name"], "Category": "", "EnabledByDefault": True,
-                    "Description": "Exported from App Settings", "Version": "1.0"},
-        "X-Plasma-API": "5.0"}, indent=4), encoding="utf-8")
+def write_plasma(parts, folder, options=None) -> None: #vers 2
+    """Plasma style folder: colours, panels, popups and tooltips with the theme's see-through and blur settings."""
+    from apps.utils.depends.appsys_plasma_style import write_plasma_style
+    write_plasma_style(parts, folder, options)
 
 
 def write_qtct(parts, path) -> None: #vers 1
@@ -304,7 +298,7 @@ def write_xfwm4(parts, folder) -> None: #vers 1
         "show_app_icon=false\n", encoding="utf-8")
 
 
-def write_theme(target, theme, folder) -> Path: #vers 2
+def write_theme(target, theme, folder) -> Path: #vers 3
     """Write theme as target into folder; FileExistsError when it is already there."""
     parts = parts_from_theme(theme)
     folder, name = Path(folder), safe_name(parts["name"])
@@ -315,6 +309,9 @@ def write_theme(target, theme, folder) -> Path: #vers 2
     inside = {"gtk": "gtk-3.0", "metacity": "metacity-1", "xfwm4": "xfwm4"}.get(target)   # these share one folder
     if (path / inside if inside else path).exists():
         raise FileExistsError(str(path))
-    {"kde": write_kde, "plasma": write_plasma, "kvantum": write_kvantum, "qtct": write_qtct, "gtk": write_gtk, "oomox": write_oomox,
+    if target == "plasma":                               # with the theme's own panel settings, if it has them
+        write_plasma(parts, path, theme.get("plasma_style"))
+        return path
+    {"kde": write_kde, "kvantum": write_kvantum, "qtct": write_qtct, "gtk": write_gtk, "oomox": write_oomox,
      "metacity": write_metacity, "xfwm4": write_xfwm4}[target](parts, path)
     return path

@@ -1,12 +1,14 @@
-#this belongs in root /ChangeLog.md - Version: 496
+#this belongs in root /ChangeLog.md - Version: 497
 
 
 
 - TODO - App Settings: green MATE theme from the old desktop - menu bars #577b54 to #164716, see-through grey windows #5f5f5f, buttons #686868, black glass title bars #13190f, terminal #020202. Window border is Xseti.emerald (2015): title bar #0c0c0c at 32%, white text with black halo, corners rounded 20 top left and bottom right. GTK theme for the green and grey still to find.
 - TODO - App Settings: make our own window decorations and panel themes, with blur and transparency. Windows: Aurorae (Plasma 5 / 6), panels: Plasma styles.
-- TODO - App Settings: steps - Emerald to Aurorae converter (Xseti converted as a test), Aurorae export from any theme, decoration editor with live preview, then panels.
+- TODO - App Settings: steps - Emerald to Aurorae converter (Xseti converted as a test), Aurorae export from any theme, decoration editor with live preview.
 - TODO - App Settings: window gadget styles for the tools' own title bars (Window Gadgets dialog covers KDE window themes).
 - TODO - App Settings: Emerald export (needs a set of drawn pictures).
+- Dec 18 2026 - App Settings v117: Plasma Style dialog - panels, popups and tooltips for Plasma 5 / 6 in the theme's colours: see-through, blur, background contrast, adaptive, corners, outline, shadow. Preview over your wallpaper, take the look of any Plasma style, keep it with the theme, Use it now. Checked in plasmashell 5.27.
+- Dec 18 2026 - App Settings v117: Plasma style export uses the theme's panel settings (was colours only).
 - Dec 18 2026 - App Settings v116: Window Gadgets dialog - give any KDE window theme (Aurorae) other gadgets: built-in Plastik, Flat and Amiga styles, or gadgets taken from Aurorae and Emerald themes. Live preview, fine tune sizes, import / export sets, Use it now.
 - Dec 16 2026 - App Settings v115: export to Kvantum - flat controls drawn in the theme's colours, checked in Kvantum itself.
 - Dec 16 2026 - App Settings v114: Theme Gallery - previews of your themes and every desktop theme found on this computer, with search and light / dark filter.

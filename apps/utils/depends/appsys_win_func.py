@@ -1,4 +1,4 @@
-#this belongs in apps/utils/depends/appsys_win_func.py - Version: 4
+#this belongs in apps/utils/depends/appsys_win_func.py - Version: 5
 # X-Seti - October 20 2026 - IMG Factory 1.6 - Settings Dialog Window
 
 """
@@ -276,13 +276,14 @@ class AppsysWinMixin(TitlebarMixin): #vers 2
         """Info button."""
         self._show_dialog_info()
 
-    def _titlebar_menu(self, menu): #vers 3
+    def _titlebar_menu(self, menu): #vers 4
         """Menu button drop-down."""
         menu.addAction("Reset to defaults",  self._reset_all_settings)
         menu.addAction("Theme gallery…",     self._show_theme_gallery)
         menu.addAction("Import theme…",      self._show_theme_import)
         menu.addAction("Export theme…",      self._export_theme)
         menu.addAction("Window gadgets…",    self._show_window_gadgets)
+        menu.addAction("Plasma style…",      self._show_plasma_style)
         menu.addSeparator()
         menu.addAction("Close",              self.reject)
 

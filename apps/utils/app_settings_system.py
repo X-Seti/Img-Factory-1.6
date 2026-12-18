@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-#this belongs in apps/utils/app_settings_system.py - Version: 116
+#this belongs in apps/utils/app_settings_system.py - Version: 117
 # $vers" X-Seti - June26, 2025 - App Factory - Package theme settings
 
 """
@@ -43,6 +43,7 @@ from apps.utils.depends.appsys_win_func import AppsysWinMixin
 from apps.utils.depends.appsys_demo_func import AppsysDemoMixin
 from apps.utils.depends.appsys_gallery_func import AppsysGalleryMixin
 from apps.utils.depends.appsys_gadgets_func import AppsysGadgetsMixin
+from apps.utils.depends.appsys_plasma_func import AppsysPlasmaMixin
 from apps.utils.depends.appsys_panel_test_func import AppsysPanelTestMixin
 from apps.utils.depends.App_System_Setting_Svg_icons import IconProvider
 from apps.methods.dock_panels import DockPanelsMixin
@@ -4647,7 +4648,8 @@ class PanelPreviewWidget(QWidget): #vers 1
         p.drawText(r.adjusted(4, 0, -4, -2), Qt.AlignmentFlag.AlignBottom, text)
 
 class SettingsDialog(AppsysWinMixin, AppsysUIMixin, AppsysLogicMixin, AppsysPanelTestMixin,
-                     AppsysDemoMixin, AppsysGalleryMixin, AppsysGadgetsMixin, DockPanelsMixin, QDialog): #vers 20
+                     AppsysDemoMixin, AppsysGalleryMixin, AppsysGadgetsMixin, AppsysPlasmaMixin,
+                     DockPanelsMixin, QDialog): #vers 21
     """Settings dialog for theme and preference management"""
 
     themeChanged = pyqtSignal(str)  # theme_name
