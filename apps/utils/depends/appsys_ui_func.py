@@ -1,4 +1,4 @@
-#this belongs in apps/utils/depends/appsys_ui_func.py - Version: 18
+#this belongs in apps/utils/depends/appsys_ui_func.py - Version: 19
 # X-Seti - October 20 2026 - IMG Factory 1.6 - Settings Dialog UI
 
 """
@@ -174,7 +174,7 @@ class AppsysUIMixin: #vers 1
         layout.addWidget(content_widget)
 
 
-    def _create_color_picker_tab(self): #vers 12
+    def _create_color_picker_tab(self): #vers 13
         """Create color picker and theme editor tab - Final layout with logical flow"""
         from apps.utils.app_settings_system import ALPHA_COLOR_KEYS, ColorPickerWidget, PanelControlRow, PanelSectionHeader, ThemeColorEditor, followed_color
         tab = QWidget()
@@ -860,7 +860,8 @@ class AppsysUIMixin: #vers 1
 
         for text, tip, slot in (("Gallery...", "Previews of all themes", self._show_theme_gallery),
                                 ("Import...", "Use a KDE, Kvantum, Qt, GTK, Oomox or window border theme", self._show_theme_import),
-                                ("Export...", "Make a desktop theme from the selected theme", self._export_theme)):
+                                ("Export...", "Make a desktop theme from the selected theme", self._export_theme),
+                                ("Window Gadgets...", "Swap the title bar gadgets of KDE window themes", self._show_window_gadgets)):
             button = QPushButton(text)
             button.setToolTip(tip)
             button.clicked.connect(lambda _c=False, s=slot: s())
