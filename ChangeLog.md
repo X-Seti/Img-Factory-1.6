@@ -1,4 +1,4 @@
-#this belongs in root /ChangeLog.md - Version: 501
+#this belongs in root /ChangeLog.md - Version: 504
 
 
 
@@ -13,6 +13,9 @@
 - TODO - App Settings: follow and set the desktop light / dark preference (org.freedesktop.appearance color-scheme).
 - TODO - App Settings: window gadget order and side (kwinrc ButtonsOnLeft / ButtonsOnRight), in Window Gadgets.
 - TODO - App Settings, later: per-tool themes, icon / cursor themes and icon recolouring, font rendering (hinting, subpixel, DPI), qt5ct-style interface options, inactive window colours, terminal colours, contrast check and colour-blind preview, Get New from the KDE Store. See App-Settings-System README Roadmap.
+- Dec 25 2026 - Capture Workshop v16: Open in DP5 only listed when DP5 Workshop is there (not in the standalone).
+- Dec 25 2026 - Capture: sound opens again (wrong PyAudio argument name in the sample rate check).
+- Dec 25 2026 - Capture Workshop v15: sound input follows the chosen video device (same USB device), so a second capture card or webcam no longer gets the wrong sound. capture_sources_func v3: audio_for_video.
 - Dec 18 2026 - Build numbers: every tool uses App_release (by hand) + App_file_version (its main file's Version: N) = App_build, Build = "Build " + App_build, dates moved to App_date. IMG Factory shows Build 435.138 (was stuck at .128). tests/test_app_build.py checks them all.
 - Dec 18 2026 - App Settings v119: title bar build number follows the file version (showed 23.69 since version 69). App_file_version checked by a test and by sync_app_settings.sh.
 - Dec 18 2026 - App Settings v118: Glass for see-through windows (Panels > Background): frosted, smudged, water, reeded, pebbled, rain, gloss, edge glow, with strength. KWin asked to blur behind see-through windows (X11 / XWayland). KWin blur and noise strength set from App Settings.

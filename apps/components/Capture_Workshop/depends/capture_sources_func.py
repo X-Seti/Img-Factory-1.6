@@ -1,4 +1,4 @@
-#this belongs in apps/components/Capture_Workshop/depends/capture_sources_func.py - Version: 2
+#this belongs in apps/components/Capture_Workshop/depends/capture_sources_func.py - Version: 4
 # X-Seti - October 14 2026 - IMG Factory 1.6 - Capture sources
 
 """
@@ -7,6 +7,7 @@ Linux screens/windows go through capture_portal_func.py.
 """
 
 ##Methods list -
+# audio_for_video
 # grab_screen
 # grab_window_area
 # is_linux
@@ -75,6 +76,17 @@ def list_devices(): #vers 1
             found.append((i, f"Device {i}" + (f" (/dev/video{i})" if is_linux() else "")))
         cap.release()
     return found
+
+
+def audio_for_video(index, inputs): #vers 1
+    """Position in inputs of the sound input on the same USB device as /dev/video<index>, else -1."""
+    if not is_linux():
+        return -1
+    usb = os.path.dirname(os.path.realpath(f"/sys/class/video4linux/video{index}/device"))
+    for card in os.listdir('/sys/class/sound'):
+        if card.startswith('card') and os.path.dirname(os.path.realpath(f"/sys/class/sound/{card}/device")) == usb:
+            return next((i for i, (_x, name) in enumerate(inputs) if f"(hw:{card[4:]}," in name), -1)
+    return -1
 
 
 def grab_screen(index): #vers 1
@@ -184,7 +196,7 @@ class AudioSource:
         self.monitor = True
         self.recorder = None
 
-    def open(self, device_index): #vers 2
+    def open(self, device_index): #vers 3
         """Open device_index (callback stream, own thread). False if it can't."""
         self.close()
         if not HAS_PYAUDIO or device_index is None:
@@ -195,7 +207,7 @@ class AudioSource:
             self.channels = max(1, min(2, int(info.get('maxInputChannels', 2))))
             for rate in (48000, 44100, int(info.get('defaultSampleRate', 48000)), 32000, 16000):
                 try:
-                    if self.p.is_format_supported(rate, input_device_index=device_index,
+                    if self.p.is_format_supported(rate, input_device=device_index,
                                                   input_channels=self.channels, input_format=pyaudio.paInt16):
                         self.rate = rate
                         break

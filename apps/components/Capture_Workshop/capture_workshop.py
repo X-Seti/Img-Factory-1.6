@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-#this belongs in apps/components/Capture_Workshop/capture_workshop.py - Version: 14
+#this belongs in apps/components/Capture_Workshop/capture_workshop.py - Version: 16
 # X-Seti - October 14 2026 - IMG Factory 1.6 - Capture Workshop
 # Built on GUIWorkshop base (same as Water Workshop)
 
@@ -34,6 +34,7 @@ Bugs tab: bug tracker on the TODO_bugs folder (capture_bugs_func.py).
 # _import_playlist
 # _list_menu
 # _load_captures
+# _match_audio
 # _open_audio
 # _open_in_dp5
 # _output_dir
@@ -92,13 +93,13 @@ from apps.methods.ribbon_dialog import RibbonIconsMixin
 from apps.components.Capture_Workshop.depends.capture_bugs_func import CaptureBugsMixin
 from apps.components.Capture_Workshop.depends.capture_sources_func import (
     DeviceSource, FrameRecorder, AudioSource, AudioRecorder, HAS_PYAUDIO,
-    grab_screen, grab_window_area, is_linux, list_audio_inputs, list_devices, list_windows)
+    audio_for_video, grab_screen, grab_window_area, is_linux, list_audio_inputs, list_devices, list_windows)
 from apps.components.Capture_Workshop.depends.capture_stream_func import (
     StreamDialog, StreamRecorder, StreamSource, mask_url, parse_m3u, stream_url)
 
 App_name  = "Capture Workshop"
 App_release      = 8                              # raise by hand for each release
-App_file_version = 14                             # must match Version: N at the top (tests/test_app_build.py)
+App_file_version = 16                             # must match Version: N at the top (tests/test_app_build.py)
 App_build        = f"{App_release}.{App_file_version}"   # e.g. 8.N
 Build            = f"Build {App_build}"
 IMAGE_EXT = ('.png', '.jpg', '.jpeg')
@@ -355,7 +356,7 @@ class CaptureWorkshop(CaptureBugsMixin, RibbonIconsMixin, RibbonMixin, GUIWorksh
         c.blockSignals(False)
         self._source_changed(c.currentIndex())
 
-    def _source_changed(self, _idx): #vers 3
+    def _source_changed(self, _idx): #vers 4
         """Start the device feed, or a live screen preview on Windows."""
         self._timer.stop()
         self._device.close()
@@ -379,6 +380,7 @@ class CaptureWorkshop(CaptureBugsMixin, RibbonIconsMixin, RibbonMixin, GUIWorksh
             if not self._device.open(data):
                 self._preview.setText(f"Could not open device {data}")
                 return
+            self._match_audio(data)
             self._open_audio()
             #self._timer.start(30)
             w, h = self._device.size()
@@ -481,7 +483,7 @@ class CaptureWorkshop(CaptureBugsMixin, RibbonIconsMixin, RibbonMixin, GUIWorksh
             if select and str(p) == select:
                 self._list.setCurrentItem(item)
 
-    def _list_menu(self, pos): #vers 1
+    def _list_menu(self, pos): #vers 2
         """Right-click on a capture: open, folder, DP5, copy, rename, delete."""
         item = self._list.itemAt(pos)
         menu = QMenu(self)
@@ -489,7 +491,9 @@ class CaptureWorkshop(CaptureBugsMixin, RibbonIconsMixin, RibbonMixin, GUIWorksh
             path = item.data(Qt.ItemDataRole.UserRole)
             menu.addAction("Open", lambda: QDesktopServices.openUrl(QUrl.fromLocalFile(path)))
             if path.lower().endswith(IMAGE_EXT):
-                menu.addAction("Open in DP5 Workshop", lambda: self._open_in_dp5(path))
+                dp5 = Path(__file__).parents[1] / 'DP5_Workshop' / 'dp5_workshop.py'
+                if hasattr(self.main_window, 'open_dp5_workshop_docked') or dp5.is_file():
+                    menu.addAction("Open in DP5 Workshop", lambda: self._open_in_dp5(path))
                 menu.addAction("Copy Image", lambda: QGuiApplication.clipboard().setImage(QImage(path)))
             menu.addAction("Rename...", lambda: self._rename(item))
             menu.addAction("Move to Trash", lambda: self._trash(item))
@@ -620,6 +624,15 @@ class CaptureWorkshop(CaptureBugsMixin, RibbonIconsMixin, RibbonMixin, GUIWorksh
             self.WS.set("audio_device", self._audio_combo.currentText())
         if self._mode == 'device':
             self._open_audio()
+
+    def _match_audio(self, index): #vers 1
+        """Select the sound input that belongs to the chosen video device."""
+        c = self._audio_combo
+        pick = audio_for_video(index, [(c.itemData(i), c.itemText(i)) for i in range(c.count())])
+        if pick >= 0:
+            c.blockSignals(True)
+            c.setCurrentIndex(pick)
+            c.blockSignals(False)
 
     def _open_audio(self): #vers 1
         """Open the chosen input when audio is on; status says if it failed."""
